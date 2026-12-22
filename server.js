@@ -13,7 +13,7 @@ const ips = Object.values(os.networkInterfaces())
   .flat()
   .filter((a) => !a.internal && a.family === "IPv4")
   .map((a) => a.address);
-const page = fs.readFileSync(path.join(__dirname, "Lords of Sealand.html"));
+const page = fs.readFileSync(path.join(__dirname, "docs", "index.html"));
 const lanPage = page
   .toString()
   .replace("<title>", '<meta name="sealand-lan" content="yes"><title>');
