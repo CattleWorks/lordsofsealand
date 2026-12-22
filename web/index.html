@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Lords of Sealand • Hotel launch</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #092337;
+      color: #fff5dd;
+      font: 15px/1.45 system-ui;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+    section,
+    aside,
+    footer,
+    header,
+    #case {
+      backdrop-filter: blur(12px);
+      position: absolute;
+      border: 1px solid #92d6d549;
+      border-radius: 18px;
+      background: #081c30ef;
+      box-shadow: 0 12px 40px #020a1844;
+      padding: 17px;
+    }
+    section,
+    #case {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(94vw, 530px);
+      text-align: center;
+      max-height: 94vh;
+      overflow: auto;
+      padding: 28px;
+    }
+    h1,
+    h2 {
+      font: bold 46px/0.98 Georgia;
+      margin: 12px auto;
+      color: #fff1ce;
+    }
+    h2 {
+      font-size: 30px;
+    }
+    b {
+      color: #ffce72;
+    }
+    small {
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #68e4dc;
+    }
+    button,
+    input {
+      padding: 11px 15px;
+      background: #204358;
+      border: none;
+      border-radius: 10px;
+      color: inherit;
+      font: bold 14px system-ui;
+      margin: 3px;
+      max-width: 100%;
+    }
+    input {
+      background: #061525;
+      outline-color: #63e2d4;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    .on {
+      background: #62e0d2;
+      color: #082036;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .gold {
+      background: #ffca69;
+      color: #232030;
+    }
+    header {
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 15px;
+    }
+    aside {
+      top: 90px;
+      left: 14px;
+      max-width: 250px;
+    }
+    footer {
+      bottom: 12px;
+      left: 14px;
+      font-size: 13px;
+      max-width: 390px;
+      padding: 12px;
+    }
+    #use {
+      position: absolute;
+      bottom: 6%;
+      left: 52%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    #case {
+      width: min(94vw, 800px);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: center;
+      padding: 6px;
+      border-bottom: 1px solid #acdcdd26;
+      text-align: left;
+    }
+    .row > * {
+      flex: 1;
+    }
+    #alert {
+      position: fixed;
+      bottom: 1%;
+      right: 1%;
+      color: #ffcf81;
+    }
+    #wardrobe {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    #wardrobe button {
+      font-size: 12px;
+    }
+    #preview {
+      width: 120px;
+      height: 118px;
+      margin: auto;
+    }
+    p {
+      margin: 10px auto;
+    }
+    #chat {
+      width: 235px;
+    }
+    #popup {
+      white-space: pre-line;
+    }
+    #stage:empty,
+    section:empty,
+    #case:empty,
+    [hidden] {
+      display: none !important;
+    }
+    #bar {
+      font-size: 14px;
+    }
+    #side {
+      font-size: 14px;
+    }
+    #events {
+      max-height: 124px;
+      overflow: auto;
+    }
+    #popup h1 {
+      letter-spacing: -1.8px;
+    }
+    button {
+      transition: background 0.12s;
+    }
+    #use {
+      z-index: 1;
+      bottom: 4%;
+    }
+    #case {
+      z-index: 2;
+    }
+    @media (max-width: 1000px) {
+      header,
+      aside,
+      footer {
+        zoom: 0.83;
+      }
+      #use {
+        left: 67%;
+      }
+    }
+    @media (max-height: 690px) {
+      section {
+        padding: 14px;
+      }
+      #preview {
+        width: 96px;
+        height: 94px;
+      }
+      #side,
+      footer {
+        zoom: 0.84;
+      }
+      #wardrobe button {
+        padding: 7px;
+      }
+    }
+  </style>
+  <canvas id="world" style="position: absolute; inset: 0"></canvas
+  ><canvas id="sea" style="position: relative; pointer-events: none"></canvas>
+  <div id="stage" hidden>
+    <header id="bar"></header>
+    <aside id="side"></aside>
+    <footer>
+      <div id="events"></div>
+      <input
+        maxlength="80"
+        id="chat"
+        placeholder="Enter to radio the living"
+      /><button onclick="sendChat()">Send</button>
+    </footer>
+    <div id="use"></div>
+  </div>
+  <section id="popup"></section>
+  <div id="case"></div>
+  <div id="alert"></div>
+  <!--bundle-->
+</html>

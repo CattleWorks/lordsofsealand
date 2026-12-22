@@ -1,0 +1,40 @@
+LORDS OF SEALAND
+Private playtest edition
+
+Visit https://cattleworks.github.io/lordsofsealand/ or open Lords of Sealand.html in desktop Chrome or Edge. Use a keyboard and mouse. All game assets are included.
+
+PLAY WITH FRIENDS
+
+Send everyone the site link or a copy of the same HTML file. Pick a name and outfit. One person selects Host online and sends the 12-character code to the group. Everyone else selects Join online, enters the code and selects Connect. Stay on the guest list until all human players are present. The host picks the seat count and speed, then starts the voyage. Bots fill empty seats.
+
+Keep the host tab open and in the foreground. Closing or reloading it ends the room. After a guest disconnects for ten seconds a bot takes over. To try reclaiming a seat, rejoin in the same tab with the same code.
+
+Online play uses PeerJS signalling and Google STUN to establish direct WebRTC connections. Use trusted friends only. The host runs the game and has access to game state. Some firewalls prevent direct connections. No turn relay or public matchmaking service is included.
+
+PRACTICE
+
+Choose Play solo and select Lord, Murderer, Ghost or Random. Start with four seats and Quick. P pauses practice. The host can use Advance to end a phase early. Allow the Ghost time to gather memories. A normal quick match takes about 7–10 minutes. Full voyages take roughly 21–26 minutes.
+
+CONTROLS
+
+WASD or arrows    Move
+E                 Use a nearby station
+Q                 Toggle close camera
+M                 Choose a destination to track on the minimap
+B                 Casebook, identities, mute and Tribunal votes
+H                 Handbook
+Escape            Close panels
+Enter             Text radio while alive
+Mic, then hold V  Speak nearby, or to the Tribunal. Click the mic control again to disconnect.
+
+THE FIRST NIGHT
+
+Pink stations produce room lists. If a clue is genuine, the Murderer’s room is on that list. Compare the lists. A forgery can exclude the killer. Use E again to archive carried samples, then inspect the station again to verify. Wait a second between uses. A tick in the casebook marks a verified clue.
+
+Lords need a correct detention or true vengeance and at least one Lord on the tender. At Tribunal each living guest can file one accusation with three to five compatible cards from at least two evidence types. The casebook attaches eligible cards. A tied vote releases everyone.
+
+The Murderer can forge one unverified clue and sabotage repaired stations. With at least six seats, forge and sabotage to unlock an extra kill. Reach the boat unrestrained.
+
+The Ghost can recover memories at pink sites and by haunting different guests. Read private memories in B. Wait for your strike to charge, then get close to the killer. A wrong strike lights all three salt anchors. The living can banish the Ghost by lighting the five teal stations. The Ghost can extinguish them. Wisps can reveal clues using E.
+
+Restore all three gold stations. During extraction, head south to the tender and press E to board. A correct accusation alone does not save the Lords.

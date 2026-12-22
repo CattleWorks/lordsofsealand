@@ -1,0 +1,13 @@
+/Library/
+/Logs/
+/Temp/
+/obj/
+/Builds/
+/UserSettings/
+*.log
+*.csproj
+*.sln
+.DS_Store
+/Archive/
+/Sealand Playtest.zip
+/Lords of Sealand.html
