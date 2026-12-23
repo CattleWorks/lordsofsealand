@@ -27,14 +27,20 @@ Escape            Close panels
 Enter             Text radio while alive
 Mic, then hold V  Speak nearby, or to the Tribunal. Click the mic control again to disconnect.
 
+THE HOTEL
+
+Follow the yellow arrow to the next doorway. At the lift in the middle of any hall press E and choose a floor. Reception is F1, guest quarters F2 and operations F3. Press M to pin a destination or clear your pin to resume automatic guidance.
+
+Your optional errand grants one four-second sprint. Press Shift after blackout to use it. Check B for the latest logged visit of each guest. An alibi is evidence of a visit, not proof of innocence.
+
 THE FIRST NIGHT
 
-Pink stations produce room lists. If a clue is genuine, the Murderer’s room is on that list. Compare the lists. A forgery can exclude the killer. Use E again to archive carried samples, then inspect the station again to verify. Wait a second between uses. A tick in the casebook marks a verified clue.
+Pink stations produce room lists. If a clue is genuine, the Murderer’s room is on that list. Compare the lists. A forgery can exclude the killer. Select Verify clue to expose a forgery. Wait a second between uses. A tick in the casebook marks a verified clue.
 
 Lords need a correct detention or true vengeance and at least one Lord on the tender. At Tribunal each living guest can file one accusation with three to five compatible cards from at least two evidence types. The casebook attaches eligible cards. A tied vote releases everyone.
 
-The Murderer can forge one unverified clue and sabotage repaired stations. With at least six seats, forge and sabotage to unlock an extra kill. Reach the boat unrestrained.
+The Murderer can cut the power or jam the radio for 35 seconds using Sabotage. Guests can restore either system on F3 by matching three switches. The Murderer can also forge one unverified clue and sabotage repaired stations. With at least six seats, forge and sabotage to unlock an extra kill. Reach the boat unrestrained.
 
-The Ghost can recover memories at pink sites and by haunting different guests. Read private memories in B. Wait for your strike to charge, then get close to the killer. A wrong strike lights all three salt anchors. The living can banish the Ghost by lighting the five teal stations. The Ghost can extinguish them. Wisps can reveal clues using E.
+The Ghost uses R to track moving guests for seven seconds. Hold a direction and press Shift to lunge through a corridor wall. Lunging or haunting makes the Ghost visible for a moment. A cold-breath warning tells guests the Ghost is nearby. The Ghost can recover memories at pink sites and by haunting different guests. Read private memories in B. Wait for your strike to charge, then get close to the killer. A wrong strike lights all three salt anchors. The living can banish the Ghost by lighting the five teal stations. The Ghost can extinguish them. Wisps can reveal clues using E.
 
-Restore all three gold stations. During extraction, head south to the tender and press E to board. A correct accusation alone does not save the Lords.
+Restore all three gold stations by pressing the numbered switches in the displayed order. During extraction, go to the east end of the reception hall on F1 and press E to board. A correct accusation alone does not save the Lords.

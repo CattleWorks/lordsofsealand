@@ -155,12 +155,14 @@ function makeFort(canvas) {
   cyl(boat, white, -0.45, 2.8, 0, 0.095, 1.85);
   box(boat, red, -0.05, 3.44, 0, 0.8, 0.45, 0.05);
   function height(z) {
+    if (inGame) return 0;
     return (
       Math.max(0, Math.min(1, (z + 4) * 0.5)) +
       Math.max(0, Math.min(1.25, (z - 4) * 0.625)) +
       Math.max(0, Math.min(1, (z - 16) * 0.5))
     );
   }
+  let inGame = false;
   const ground = group(scene),
     stations = group(scene),
     extras = group(scene);
@@ -309,6 +311,262 @@ function makeFort(canvas) {
     }
     sign(extras, "H O T E L   S E A L A N D", 0, 7.76, -z + 0.6, 12, 1.85);
   }
+  const levels = [],
+    partitions = [],
+    marks = [],
+    bulbs = [];
+  function buildLevel(f) {
+    const deck = group(scene),
+      base = f * 40;
+    levels.push(deck);
+    const wood = ["#724935", "#573943", "#233547"][f],
+      panel = ["#247575", "#35446f", "#46677a"][f],
+      carpet = ["#972e48", "#57418a", "#255867"][f];
+    const lit = "!#ffd792";
+    function wall(r, x, y, z, w, h, d) {
+      box(r, panel, x, y, z, w, h, d);
+      box(r, wood, x, 0.45, z, w + 0.03, 0.9, d + 0.03);
+      for (const a of [0.1, 0.94, h - 0.08])
+        box(r, gold, x, a, z, w + 0.05, 0.062, d + 0.065);
+    }
+    box(deck, ink, 0, -0.62, 0, 32, 1.14, 21.5);
+    for (let j = -10; j <= 10; j++)
+      box(
+        deck,
+        floorMaterial(f === 2 ? "#536573" : "#a86e51"),
+        0,
+        -0.051,
+        j,
+        31.8,
+        0.1,
+        1.003,
+      );
+    box(deck, carpet, 0, 0.009, 0, 31, 0.018, 3.3);
+    for (let side of [-1, 1]) {
+      for (let step of [1.4, 1.54])
+        box(deck, gold, 0, 0.025, side * step, 31, 0.012, 0.04);
+      for (let x = -14; x <= 14; x += 2)
+        box(
+          deck,
+          "#f1c890",
+          x,
+          0.026,
+          side * 1.22,
+          0.13,
+          0.01,
+          0.13,
+        ).rotation.y = 0.78;
+      const mid = group(deck, 0, 0, side * 6.4);
+      wall(mid, 0, 1.36, 0, 0.18, 2.72, 8.3);
+      for (let direction of [-1, 1]) {
+        const x = direction * 8,
+          z = side * 6.45,
+          room = group(deck, x, 0, z);
+        const code = f * 4 + (side > 0 ? 2 : 0) + (direction > 0 ? 1 : 0);
+        const color = [
+          "#af3a47",
+          "#185d68",
+          "#365472",
+          "#984e39",
+          "#63509a",
+          "#823952",
+          "#197874",
+          "#37598b",
+          "#316476",
+          "#38645e",
+          "#434357",
+          "#46627d",
+        ][code];
+        box(room, color, 0, 0.014, 0, 12, 0.022, 5.7);
+        for (let j of [-1, 1]) {
+          box(room, gold, 0, 0.028, j * 2.68, 11.7, 0.012, 0.048);
+          box(room, gold, 5.84 * j, 0.028, 0, 0.04, 0.012, 5.4);
+        }
+        const partition = group(deck, 0, 0, side * 2.25);
+        partitions.push({ partition, side });
+        wall(partition, 3.64 * direction, 1.39, 0, 7.25, 2.78, 0.24);
+        wall(partition, 13.35 * direction, 1.39, 0, 5.26, 2.78, 0.24);
+        for (let j of [-1, 1]) {
+          box(
+            partition,
+            wood,
+            9 * direction + j * 1.74,
+            1.54,
+            0,
+            0.22,
+            3.08,
+            0.42,
+          );
+          box(
+            partition,
+            lit,
+            9 * direction + j * 1.74,
+            1.62,
+            0.22,
+            0.1,
+            1.22,
+            0.07,
+          );
+          box(
+            deck,
+            gold,
+            9 * direction + j * 1.74,
+            0.065,
+            side * 2.25,
+            0.19,
+            0.13,
+            0.72,
+          );
+        }
+        box(partition, wood, 9 * direction, 3.04, 0, 3.7, 0.24, 0.46);
+        sign(partition, Hotel.names[code], direction * 4, 1.79, 0.18, 5, 0.86);
+        box(deck, carpet, direction * 9, 0.033, side * 2.48, 3.1, 0.023, 2.38);
+        for (let j of [-1, 1])
+          box(
+            deck,
+            gold,
+            direction * 9 + j * 1.47,
+            0.054,
+            side * 2.48,
+            0.065,
+            0.015,
+            2.4,
+          );
+        // Window bays, brass rails and cutaway walls.
+        if (side < 0) {
+          wall(room, 0, 1.8, -4, 15.9, 3.6, 0.25);
+          for (let j of [-5, 0, 5]) {
+            box(room, wood, j, 2.18, -3.8, 3.36, 2.34, 0.2);
+            box(room, "!#80b5d1", j, 2.18, -3.67, 3.08, 2.08, 0.06);
+            box(room, ink, j, 2.18, -3.62, 0.09, 2.14, 0.08);
+            box(room, ink, j, 2.18, -3.62, 3.1, 0.09, 0.08);
+            for (let u of [-1, 1])
+              box(room, carpet, j + 1.52 * u, 2, -3.46, 0.43, 2.84, 0.34);
+          }
+        } else box(room, wood, 0, 0.3, 4, 15.9, 0.6, 0.33);
+        for (let j of [-1, 1]) {
+          const pot = group(room, j * 6.5, 0, side * 2.67);
+          cyl(pot, wood, 0, 0.39, 0, 0.75, 0.8);
+          cyl(pot, gold, 0, 0.79, 0, 0.81, 0.07);
+          for (let l = -1; l <= 1; l++)
+            ball(
+              pot,
+              l ? "#237056" : "#46a268",
+              l * 0.22,
+              1.24,
+              0,
+              0.21,
+              0.61,
+              0.17,
+            ).rotation.z = -l * 0.45;
+        }
+        if (code === 0 || code === 1 || code === 5) {
+          // Dining room, lounge and private club
+          for (let j of [-1, 1]) {
+            const table = group(room, j * 2.9, 0, -1.92);
+            cyl(table, wood, 0, 0.52, 0, 0.51, 1);
+            cyl(table, white, 0, 1, 0, 1.98, 0.12);
+            cyl(table, gold, 0, 1.31, 0, 0.12, 0.6);
+            ball(table, lit, 0, 1.68, 0, 0.09, 0.21, 0.09);
+            for (let b of [-1, 1]) {
+              cyl(table, "#fbfbec", b * 0.58, 1.085, 0, 0.52, 0.05);
+              box(table, wood, b * 1.35, 0.42, 0, 0.8, 0.8, 0.82);
+              box(table, carpet, b * 1.67, 0.92, 0, 0.2, 1.1, 0.86);
+            }
+          }
+        } else if (code === 4 || code === 6) {
+          const bed = group(room, -direction * 4, 0, 0);
+          box(bed, wood, 0, 0.35, 0, 3.7, 0.7, 4.7);
+          box(bed, white, 0, 0.79, 0, 3.6, 0.36, 4.55);
+          box(bed, wood, 0, 1, -2.28, 3.75, 2, 0.22);
+          box(bed, carpet, 0, 1, 0.73, 3.63, 0.15, 2.95);
+          box(bed, gold, 0, 1.09, 1.59, 3.65, 0.05, 0.14);
+          for (let j of [-1, 1])
+            ball(bed, white, j * 0.79, 1.11, -1.37, 0.74, 0.23, 0.5);
+        } else if (f === 2) {
+          for (let j of [-1, 1]) {
+            const pipe = group(room, j * 3.5, 0, side * 2.8);
+            cyl(pipe, ink, 0, 1, 0, 1.64, 2);
+            for (let y of [0.3, 1.75, 2])
+              cyl(pipe, y === 2 ? teal : gold, 0, y, 0, 1.69, 0.09);
+            ring(pipe, red, 0, 1.13, 0.88, 0.37);
+          }
+          for (let l = -3; l <= 3; l++)
+            box(
+              room,
+              l % 2 ? gold : ink,
+              l * 0.45,
+              0.043,
+              side * 2,
+              0.45,
+              0.02,
+              0.6,
+            ).rotation.y = 0.18;
+        } else {
+          for (let l = -1; l <= 1; l++) {
+            box(room, wood, l * 1.85, 0.64, side * 2.35, 1.8, 1.26, 1.08);
+            for (let j of [0.35, 0.88])
+              box(room, gold, l * 1.85, j, side * 2.35 + 0.55, 0.5, 0.1, 0.06);
+            box(room, white, l * 1.85, 1.3, side * 2.35, 1.87, 0.09, 1.2);
+          }
+        }
+        for (let u of [-1, 1]) {
+          let lamp = group(room, 5 * u, 0, side * 2.6);
+          cyl(lamp, gold, 0, 0.94, 0, 0.08, 1.83);
+          cyl(lamp, lit, 0, 1.95, 0, 0.66, 0.58);
+          cyl(lamp, ink, 0, 0.05, 0, 0.54, 0.1);
+        }
+      }
+    }
+    for (let d of [-1, 1])
+      for (let z of [-6.36, 6.36]) wall(deck, 15.8 * d, 1.18, z, 0.18, 2.36, 8);
+    const lift = group(deck, 0, 0, -1.84);
+    box(lift, ink, 0, 1.62, 0, 3.45, 3.24, 0.8);
+    for (let d of [-1, 1]) {
+      box(lift, "#997852", d * 0.69, 1.4, 0.49, 1.33, 2.7, 0.16);
+      box(lift, gold, d * 1.42, 1.4, 0.56, 0.09, 2.8, 0.12);
+    }
+    sign(lift, "L I F T    /    0" + (f + 1), 0, 3.1, 0.54, 3.42, 0.59);
+    for (let j of [-1, 1])
+      for (let x of [-13, -6, 6, 13]) {
+        box(deck, wood, x, 0.14, j * 1.91, 0.29, 0.27, 0.28);
+        ball(deck, lit, x, 0.41, j * 1.91, 0.13, 0.22, 0.13);
+      }
+    const trace = group(deck);
+    marks.push(trace);
+    for (let i = 0; i < 22; i++) {
+      let an = (i * Math.PI) / 11;
+      box(
+        trace,
+        white,
+        Math.cos(an) * 0.99,
+        0.064,
+        Math.sin(an) * 0.65,
+        0.18,
+        0.04,
+        0.086,
+      ).rotation.y = -an;
+    }
+    for (let d of [-1, 1]) {
+      box(trace, white, d * 0.63, 0.08, 0.78, 0.29, 0.05, 0.48);
+      ball(trace, white, d * 1.08, 0.08, 0, 0.26, 0.04, 0.16);
+    }
+    for (let j = 0; j < 4; j++)
+      box(
+        trace,
+        j % 2 ? ink : gold,
+        1.32 + j * 0.36,
+        0.08,
+        -0.65,
+        0.36,
+        0.08,
+        0.26,
+      );
+  }
+  for (let f = 0; f < 3; f++) buildLevel(f);
+  const torch = new T.PointLight("#ffe6b5", 16, 7);
+  scene.add(torch);
+
   let mapKey = 0,
     props = [];
   function prop(k, x, z) {
@@ -465,6 +723,17 @@ function makeFort(canvas) {
       key: a.look + spirit + a.dead,
     };
   }
+  const phantom = group(scene);
+  const vapor = new T.MeshBasicMaterial({
+    transparent: true,
+    color: 0x90f6ff,
+    opacity: 0.35,
+    depthWrite: false,
+  });
+  ball(phantom, vapor, 0, 1.7, 0, 0.68, 0.72, 0.68);
+  ball(phantom, vapor, 0, 1.07, 0, 0.61, 0.6, 0.58);
+  for (let j of [-1, 1])
+    ball(phantom, "!#dfffff", j * 0.23, 1.8, 0.62, 0.065, 0.13, 0.065);
   const glints = Array.from({ length: 52 }, (_, i) =>
     box(scene, "!" + [gold, pink, teal][i % 3], 0, 0, 0, 0.1, 0.14, 0.07),
   );
@@ -488,18 +757,43 @@ function makeFort(canvas) {
       menu = !q || q === 6,
       who = t?.p[id],
       top = !t || t.p.length < 6 ? 17 : t.p.length < 9 ? 20 : 23;
-    if (mapKey !== top) {
+    inGame = !menu;
+    const floor = who ? Sealand.floor(who.z) : 0,
+      base = floor * 40;
+    ground.visible = extras.visible = menu;
+    levels.forEach((level, i) => (level.visible = i === floor && !menu));
+    partitions.forEach(({ partition, side }) => {
+      const local = (who?.z || 0) - base;
+      partition.scale.y =
+        side > 0 ? (local < -2 ? 1 : 0.12) : local > 2 ? 0.12 : 1;
+    });
+    marks.forEach((trace, f) => {
+      trace.visible = q >= 3 && Sealand.floor(v.sz[t.scene]) === f;
+      if (trace.visible)
+        trace.position.set(
+          v.sx[t.scene] + (v.sx[t.scene] < 0 ? 1.9 : -1.9),
+          0,
+          -v.sz[t.scene] + base + 1,
+        );
+    });
+    if (mapKey !== top || (v && !props.length)) {
       mapKey = top;
       hotel(top);
       stations.clear();
       props = [];
       if (v)
         v.sites.forEach((s, k) => {
-          if (k >= 9 || k < Math.min(9, 2 * ((top - 8) / 3)))
-            props[k] = prop(k, v.sx[k], v.sz[k]);
+          if (k !== 19 && (k >= 9 || k < Math.min(9, 2 * ((top - 8) / 3))))
+            props[k] = prop(k, v.sx[k], v.sz[k] - Sealand.floor(v.sz[k]) * 40);
         });
     }
-    if (v && !props.length) mapKey = 0;
+    props.forEach((o, k) => {
+      o.visible = Sealand.floor(v.sz[k]) === floor;
+      o.position.y = 0;
+    });
+    torch.visible = !menu;
+    torch.intensity = t?.dark > 0 ? 25 : 4;
+    if (who) torch.position.set(who.x, 2, -who.z + base);
     for (let j of ground.children) j.visible = -j.position.z <= top;
     const pos = ocean.attributes.position;
     for (let i = 0; i < pos.count; i++) {
@@ -517,7 +811,10 @@ function makeFort(canvas) {
       a.position.y = -2.39 + 0.11 * Math.sin(j + u * 1.6);
       a.scale.x = 1.1 + 0.9 * Math.sin(j + u);
     });
-    boat.position.z = q >= 2 && q < 5 ? 28 : 14.29;
+    boat.visible = menu || (floor === 0 && (q === 1 || q === 5));
+    boat.rotation.y = menu ? 0 : Math.PI / 2;
+    boat.position.x = menu ? 0 : 18;
+    boat.position.z = menu ? 14.29 : 0;
     boat.position.y = -1.4 + Math.sin(u * 1.74) * 0.13;
     boat.rotation.z = Math.sin(u * 1.5) * 0.045;
     sun.intensity = t?.dark > 0 ? 0.17 : q >= 3 && q <= 5 ? 1.73 : 2.42;
@@ -537,12 +834,19 @@ function makeFort(canvas) {
         if (o) scene.remove(o.root);
         o = guests[i] = guest(a, dead, i);
       }
-      o.root.visible = (!dead || spirit) && !a.aboard;
+      o.root.visible =
+        (i === id ||
+          spirit ||
+          Sealand.room(who.x, who.z) === Sealand.room(a.x, a.z)) &&
+        (!dead || spirit) &&
+        !a.aboard &&
+        Sealand.floor(a.z) === floor;
       let p = o.root.position,
         dx = a.x - p.x,
-        dz = -a.z - p.z,
+        dz = -a.z + base - p.z,
         move = Math.min(1, Math.hypot(dx, dz) * 3),
         f = 1 - Math.exp(-dt * 16);
+      if (Math.abs(dz) > 15) f = 1;
       p.x += dx * f;
       p.z += dz * f;
       p.y = height(-p.z) + (dead ? 0.4 + 0.14 * Math.sin(u * 3) : 0);
@@ -567,8 +871,8 @@ function makeFort(canvas) {
       scene.fog.density = 0.018;
     } else {
       let z = zoom === 1 ? 1 : 0.58;
-      camera.position.set(anchor.x, anchor.y + 10.2 * z, anchor.z + 12.6 * z);
-      camera.lookAt(anchor.x, anchor.y + 0.49, anchor.z - 1.65);
+      camera.position.set(anchor.x, anchor.y + 12.65 * z, anchor.z + 10.4 * z);
+      camera.lookAt(anchor.x, anchor.y + 0.49, anchor.z - 0.45);
       scene.fog.density = 0.021;
     }
     glints.forEach((o, j) => {
@@ -584,6 +888,19 @@ function makeFort(canvas) {
         o.rotation.z = u + j;
       }
     });
+    phantom.visible = false;
+    if (
+      !menu &&
+      t.ghost >= 0 &&
+      !spirit &&
+      t.p[t.ghost].glint > 0 &&
+      Sealand.floor(t.p[t.ghost].z) === floor
+    ) {
+      phantom.visible = true;
+      let gh = t.p[t.ghost];
+      phantom.position.set(gh.x, 0.16 * Math.sin(12 * u), base - gh.z);
+      vapor.opacity = 0.27 + 0.14 * Math.sin(u * 17);
+    }
     renderer.render(scene, camera);
     if (menu) {
       let curtain = g.createLinearGradient(0, 0, 0, h);
@@ -624,7 +941,11 @@ function makeFort(canvas) {
       g.fillText(text, x, y + 2);
     }
     guests.forEach((o, i) => {
-      if (o.root.visible)
+      if (
+        o.root.visible &&
+        (i === id ||
+          Sealand.room(who.x, who.z) === Sealand.room(t.p[i].x, t.p[i].z))
+      )
         tag(
           o.root.position,
           (t.p[i].shine > 0 ? "✦ " : "") + label(i),
@@ -633,7 +954,20 @@ function makeFort(canvas) {
           true,
         );
     });
+    if (Math.hypot(who.x, who.z - base) < 9)
+      tag(
+        new T.Vector3(0, 0, -1.8),
+        "↕   LIFT    •    F" + (floor + 1),
+        gold,
+        3.65,
+      );
     props.forEach((o, k) => {
+      if (
+        !o.visible ||
+        (Sealand.room(who.x, who.z) !== Sealand.room(v.sx[k], v.sz[k]) &&
+          k !== 17)
+      )
+        return;
       if (
         (o.position.distanceTo(anchor) > 14 && zoom === 1) ||
         (zoom !== 1 && o.position.distanceTo(anchor) > 8)
@@ -649,7 +983,8 @@ function makeFort(canvas) {
               : false;
       tag(
         o.position,
-        (k === near ? "E  " : done ? "✓ " : "") + v.sites[k],
+        (k === near ? "E  " : done ? "✓ " : "") +
+          (q >= 3 && t.scene === k ? "Crime scene" : v.sites[k]),
         k < 9 ? "#ffabcd" : k < 12 ? gold : k < 17 ? teal : white,
         k >= 18 ? 2.65 : 2.22,
       );

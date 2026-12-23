@@ -6,6 +6,7 @@ const scripts = [
   "peerjs.min.js",
   "night.js",
   "rooms.js",
+  "guide.js",
   "fort.js",
   "client.js",
 ]

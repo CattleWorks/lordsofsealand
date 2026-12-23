@@ -220,11 +220,129 @@
         padding: 7px;
       }
     }
+    #bulletin {
+      position: absolute;
+      left: 50%;
+      top: 86px;
+      transform: translateX(-50%);
+      background: #132438ee;
+      color: #ffe2ad;
+      border: 1px solid #dbbe7944;
+      border-radius: 30px;
+      padding: 8px 17px;
+      font: bold 13px system-ui;
+      white-space: nowrap;
+    }
+    #side {
+      width: 248px;
+      font-size: 14px;
+      border-top: 3px solid #ffcc78;
+    }
+    #side h3 {
+      font: bold 23px/1.05 Georgia;
+      margin: 11px 0;
+      color: #ffe5b0;
+    }
+    .focus,
+    .counts {
+      margin-top: 12px;
+      border-top: 1px solid #ffffff26;
+      padding-top: 10px;
+    }
+    .counts {
+      font-weight: 600;
+      color: #94e9da;
+    }
+    .danger {
+      background: #a93750;
+      color: white;
+    }
+    #case button:hover span,
+    #case button:hover small,
+    #case button.on span,
+    #case button.on small {
+      color: #10283b !important;
+    }
+    #use {
+      left: 54%;
+      max-width: 40%;
+      bottom: 7%;
+    }
+    #side button {
+      margin: 8px 0 0;
+    }
+    @media (max-height: 730px) {
+      #side,
+      footer {
+        zoom: 0.84;
+      }
+      #side {
+        top: 105px;
+      }
+    }
+    @media (max-width: 950px) {
+      #bulletin {
+        top: 64px;
+        font-size: 11px;
+      }
+      header {
+        gap: 2px;
+        zoom: 0.75;
+      }
+    }
+    .cold {
+      color: #92f0ff;
+      text-shadow: 0 0 12px #88cfff;
+    }
+    .powers button {
+      font-size: 12px;
+      padding: 7px;
+      margin: 7px 3px 0 0;
+    }
+    .note {
+      font-size: 12px;
+      color: #c3d9e8;
+      font-weight: 400;
+    }
+    .counts p {
+      margin: 6px 0 0;
+    }
+    .contacts,
+    .matches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin: 24px 0;
+    }
+    .contacts span,
+    .matches span {
+      background: #1d4059;
+      border: 1px solid #54728a;
+      border-radius: 12px;
+      padding: 14px 22px;
+      font-weight: 700;
+    }
+    .contacts span {
+      font-size: 24px;
+    }
+    .contacts .lit {
+      color: #73ffcd;
+      background: #055250;
+    }
+    .contacts .now {
+      color: #ffce72;
+      border-color: #ffce72;
+    }
+    #case {
+      border-top: 3px solid #e4b665;
+    }
   </style>
   <canvas id="world" style="position: absolute; inset: 0"></canvas
   ><canvas id="sea" style="position: relative; pointer-events: none"></canvas>
   <div id="stage" hidden>
     <header id="bar"></header>
+    <div id="bulletin"></div>
     <aside id="side"></aside>
     <footer>
       <div id="events"></div>

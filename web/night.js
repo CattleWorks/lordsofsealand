@@ -1,12 +1,12 @@
 /* Shared, authoritative match rules. No DOM or Node dependencies. */
 const Sealand = (() => {
   const sites = [
-    "Salt trail",
+    "Bloody napkin",
     "Key reader",
-    "Cold mirror",
-    "Fibre loom",
+    "Suite mirror",
+    "Torn cuff",
     "Lift log",
-    "Spirit well",
+    "Cold spot",
     "Badge clasp",
     "Photo log",
     "Echo glass",
@@ -82,41 +82,16 @@ const Sealand = (() => {
     }
     map() {
       this.need = this.p.length < 6 ? 3 : this.p.length < 9 ? 4 : 5;
-      this.top = 8 + this.need * 3;
+      this.top = 91;
+      // Three decks occupy disjoint strips of the simulation. The lift is local to each.
       this.sx = [
-        -12, 12, -5, 5, -12, 12, -7, 0, 7, 0, 12, -12, 0, 0, -6, 6, 12, 0, 6,
-        -6, -12, -6, 6, 12,
+        -11, 11, -11, 11, -10, 11, -6, 6, 6, -11, 11, -11, -6, 6, -6, -11, -6,
+        14, 11, 0, -6, 6, 11, -14,
       ];
       this.sz = [
-        0,
-        7,
-        7,
-        0,
-        4,
-        0,
-        this.top - 1,
-        this.top - 1,
-        this.top - 1,
-        14,
-        -7,
-        -7,
-        0,
-        10,
-        -7,
-        -7,
-        14,
-        -10,
-        14,
-        14,
-        14,
-        4,
-        4,
-        10,
+        7, 47, 33, 73, 87, -7, 33, 7, 73, 73, 87, -7, 47, 47, -7, 47, 73, 0, 7,
+        0, 7, -7, 33, 87,
       ];
-      if (this.need >= 4) {
-        this.sx.splice(3, 3, -9, 0, 9);
-        this.sz.splice(3, 3, 18, 18, 18);
-      }
       this.stations = range(24).filter(
         (k) => k >= 9 || k < Math.min(9, this.need * 2),
       );
@@ -130,9 +105,14 @@ const Sealand = (() => {
           ? look
           : "02110001",
         bot,
-        x: ((i % 4) - 1.5) * 2,
-        z: -6 + Math.floor(i / 4) * 2,
+        x: ((i % 4) - 1.5) * 2 - 5,
+        z: -1.5 + Math.floor(i / 4) * 1.5,
         bag: 0,
+        activity: "",
+        moving: 0,
+        glint: 0,
+        boost: 0,
+        perk: false,
         score: 0,
         noise: 0,
         vote: -1,
@@ -144,6 +124,13 @@ const Sealand = (() => {
       });
       this.s.push({
         role: "",
+        scent: 0,
+        pulseWait: 0,
+        leapWait: 0,
+        slip: 0,
+        itinerary: 0,
+        visited: false,
+        scar: 0,
         memory: "",
         tip: "",
         story: "",
@@ -170,6 +157,25 @@ const Sealand = (() => {
       this.map();
       return i;
     }
+    record(i, what) {
+      let phase = [
+        "",
+        "Welcome",
+        "Blackout",
+        "Search",
+        "Tribunal",
+        "Evacuation",
+      ][this.t.phase];
+      let seconds = Math.ceil(this.t.time);
+      this.p[i].activity =
+        phase +
+        " " +
+        Math.floor(seconds / 60) +
+        ":" +
+        String(seconds % 60).padStart(2, "0") +
+        " left · " +
+        what;
+    }
     say(msg) {
       this.t.log.push(msg);
       if (this.t.log.length > 5) this.t.log.shift();
@@ -184,9 +190,24 @@ const Sealand = (() => {
       return !this.spirit(i) && !this.p[i].aboard && this.t.held !== i;
     }
     gap(i, j) {
+      const a = this.p[i],
+        b = this.p[j];
+      if (Night.floor(a.z) !== Night.floor(b.z)) return Infinity;
+      if (
+        Night.room(a.x, a.z) !== Night.room(b.x, b.z) &&
+        !(
+          Math.abs(Math.abs(a.x) - 9) < 1.6 && Math.abs(Math.abs(b.x) - 9) < 1.6
+        )
+      )
+        return Infinity;
       return Math.hypot(this.p[i].x - this.p[j].x, this.p[i].z - this.p[j].z);
     }
     dist(i, k) {
+      if (k === 19)
+        return Math.hypot(
+          this.p[i].x,
+          this.p[i].z - 40 * Sealand.floor(this.p[i].z),
+        );
       return Math.hypot(this.p[i].x - this.sx[k], this.p[i].z - this.sz[k]);
     }
     near(i) {
@@ -244,8 +265,8 @@ const Sealand = (() => {
       [this.ghost, this.killer] = order;
       this.weapon = roll(3);
       this.route = roll(3);
-      this.scene = choose([0, 12, 3]);
-      for (let i of this.ids)
+      this.scene = choose([0, 2, 3]);
+      for (let i of this.ids) {
         this.s[i].story =
           choose([
             "Food critic",
@@ -263,7 +284,8 @@ const Sealand = (() => {
           " • Cousin of #" +
           (101 + ((i + 1) % this.p.length)) +
           " • Try " +
-          sites[18 + roll(5)];
+          sites[(this.s[i].itinerary = choose([18, 20, 21, 22]))];
+      }
       this.say(
         "Prince Michael / Welcome to Hotel Sealand. Explore before the storm!",
       );
@@ -272,6 +294,7 @@ const Sealand = (() => {
     next(phase, secs) {
       this.age = 0;
       this.t.phase = phase;
+      for (let b of this.s) b.tip = "";
       this.t.time = secs / this.speed;
     }
     investigate() {
@@ -293,7 +316,7 @@ const Sealand = (() => {
           detail: [
             weapons[this.weapon] + " residue",
             routes[this.route] + " entry",
-            "Whisper at " + sites[this.scene],
+            "Whisper at " + Night.crime(this.scene),
           ][k % 3],
         };
       });
@@ -305,7 +328,11 @@ const Sealand = (() => {
       this.s[h].strikesLeft = n - 2;
       if (this.focus >= 0) this.shard(this.focus);
       this.say(
-        "Victim #" + (101 + h) + " at " + sites[t.scene] + ". Search the fort.",
+        "Victim #" +
+          (101 + h) +
+          " at " +
+          Night.crime(t.scene) +
+          ". Search the fort.",
       );
       this.next(3, n * 120 + 480);
     }
@@ -377,7 +404,7 @@ const Sealand = (() => {
             ") struck #" +
             (101 + h) +
             " at " +
-            sites[t.scene] +
+            Night.crime(t.scene) +
             " with " +
             weapons[this.weapon] +
             " • " +
@@ -424,9 +451,74 @@ const Sealand = (() => {
         this.t.held === i
       )
         return;
-      let v = (dt * (this.spirit(i) ? 7 : 5)) / Math.max(1, Math.hypot(x, z));
-      a.x = clamp(a.x + x * v, -15, 15);
-      a.z = clamp(a.z + z * v, -11, this.top);
+      let v =
+        (dt *
+          (this.s[i].slip > 0
+            ? 16
+            : a.boost > 0
+              ? 9
+              : this.spirit(i)
+                ? 7
+                : 5)) /
+        Math.max(1, Math.hypot(x, z));
+      let f = Night.floor(a.z),
+        base = f * 40,
+        local = a.z - base;
+      let nx = clamp(a.x + x * v, -15, 15),
+        nz = clamp(local + z * v, -10, 10);
+      if (Math.abs(local) > 2 && Math.abs(nx) < 0.65)
+        nx = Math.sign(a.x || 1) * 0.65;
+      const door = Math.abs(Math.abs(nx) - 9) < 1.6;
+      if (!door && this.s[i].slip <= 0) {
+        if (Math.abs(local) <= 2) nz = clamp(nz, -2, 2);
+        else if (Math.abs(nz) <= 2) nz = Math.sign(local) * 2.01;
+      }
+      if (Math.abs(nz) > 2 && Math.abs(nx) < 0.65)
+        nx = 0.65 * Math.sign(nx || 1);
+      if (Math.hypot(nx - a.x, base + nz - a.z) > 0.001) a.moving = 0.35;
+      a.x = nx;
+      a.z = base + nz;
+    }
+    static crime(k) {
+      return { 0: "Dining room", 2: "Suite 101", 3: "Workshop" }[k];
+    }
+    static floor(z) {
+      return Math.round(z / 40);
+    }
+    static room(x, z) {
+      return Math.abs(z - 40 * Night.floor(z)) <= 2
+        ? 0
+        : Math.sign(x) * (z > 40 * Night.floor(z) ? 1 : 2);
+    }
+    static waypoint(a, x, z) {
+      const f = Night.floor(a.z),
+        base = 40 * f,
+        other = Night.floor(z) !== f,
+        here = Night.room(a.x, a.z),
+        to = Night.room(x, z);
+      if (here && (other || here !== to))
+        return [
+          Math.sign(a.x) * 9,
+          Math.abs(Math.abs(a.x) - 9) > 1 ? a.z : base,
+        ];
+      if (other) return [0, base];
+      if (!here && to)
+        return [
+          Math.sign(x) * 9,
+          Math.abs(a.x - Math.sign(x) * 9) > 1
+            ? base
+            : base + Math.sign(z - base) * 4,
+        ];
+      return [x, z];
+    }
+    navigate(i, x, z, dt, speed = 1) {
+      const a = this.p[i];
+      if (Night.floor(a.z) !== Night.floor(z) && this.dist(i, 19) < 1.4) {
+        this.act(i, "lift", Night.floor(z));
+        return;
+      }
+      const [tx, tz] = Night.waypoint(a, x, z);
+      this.move(i, tx - a.x, tz - a.z, dt * speed);
     }
     act(i, op, j = 0, line = "") {
       let { t, p, s, ghost: h, killer: m, need: n } = this,
@@ -451,10 +543,74 @@ const Sealand = (() => {
         return;
       }
       if (!q || q === 6 || a.aboard || a.stun > 0) return;
+      if (
+        op === "lift" &&
+        this.dist(i, 19) < 2.2 &&
+        Number.isInteger(j) &&
+        j >= 0 &&
+        j <= 2 &&
+        t.held !== i
+      ) {
+        a.x = 0;
+        a.z = j * 40;
+        b.tip = "";
+        b.visited = true;
+        if (!this.spirit(i)) {
+          this.record(i, "Lift to F" + (j + 1));
+          if (!a.bot)
+            this.say(
+              id +
+                " rode the lift to " +
+                ["Reception", "Guest quarters", "Operations"][j],
+            );
+        }
+        return;
+      }
+      if (i === h && q >= 3 && q !== 4 && !t.justice && !t.banished) {
+        if (op === "pulse" && b.pulseWait <= 0) {
+          b.scent = 7;
+          b.pulseWait = 20;
+          b.tip = "Moving guests glow on the map for 7 seconds.";
+          return;
+        }
+        if (op === "slip" && b.leapWait <= 0) {
+          b.slip = 0.42;
+          b.leapWait = 8;
+          a.glint = 1.6;
+          b.tip = "Exposed briefly after the lunge.";
+          return;
+        }
+      }
+      if (op === "sprint" && a.perk && this.alive(i) && q >= 3) {
+        a.boost = 4;
+        a.perk = false;
+        b.tip = "Sprint active for 4 seconds.";
+        return;
+      }
+      if (
+        op === "fault" &&
+        q === 3 &&
+        i === m &&
+        b.cool <= 0 &&
+        [9, 23].includes(j) &&
+        !t.fault
+      ) {
+        t.fault = j;
+        t.fuse = 35;
+        if (j === 23) t.dark = t.fuse;
+        else t.jam = t.fuse;
+        b.cool = 65;
+        this.say(
+          j === 23
+            ? "Power cut! Reset the generator on F3."
+            : "Radio jammed! Reset the beacon on F3.",
+        );
+        this.history.push("Sabotaged " + sites[j]);
+        return;
+      }
       if (op === "chat" && !this.spirit(i) && b.radio <= 0) {
         b.radio = 1.5;
-        let deck =
-          a.z < -3 ? "Bay" : a.z < 5 ? "Hotel" : a.z < 16 ? "Ops" : "Fort";
+        let deck = ["Reception", "Suites", "Engineering"][Night.floor(a.z)];
         this.say(
           id +
             " / " +
@@ -514,6 +670,7 @@ const Sealand = (() => {
         }
         if (op === "haunt" && valid && this.gap(i, j) < 4) {
           p[j].stun = 2;
+          a.glint = 2;
           t.dark = 3;
           t.jam = 6;
           b.cool = 24 / this.speed;
@@ -558,6 +715,21 @@ const Sealand = (() => {
         p[j].dead = true;
         s[j].role = "Wisp";
         this.history.push("Victim #" + (101 + j));
+        for (let w of this.ids)
+          if (
+            w !== i &&
+            this.alive(w) &&
+            this.gap(w, i) < 6 &&
+            Night.room(p[w].x, p[w].z) === Night.room(a.x, a.z)
+          )
+            s[w].witness =
+              "You saw #" +
+              (101 + i) +
+              " attack #" +
+              (101 + j) +
+              " on F" +
+              (1 + Night.floor(a.z)) +
+              ".";
         b.kills++;
         b.charges--;
         b.cool = 90 / this.speed;
@@ -592,8 +764,18 @@ const Sealand = (() => {
       if (op !== "use" || b.wait > 0) return;
       b.wait = 0.75;
       b.tip = "";
+      if (t.fault && k === t.fault) {
+        this.restore();
+        this.say(id + " stopped the sabotage");
+      }
       if (k >= 18 || k === 13) {
         a.noise++;
+        this.record(i, sites[k]);
+        if (k === b.itinerary && !b.claimed) {
+          b.claimed = true;
+          a.perk = true;
+          b.tip = "Hotel errand complete. Shift to sprint once after blackout.";
+        }
         this.say(
           id +
             " • " +
@@ -603,10 +785,9 @@ const Sealand = (() => {
             "s " +
             (k === 20 ? clean(line, 80) : ""),
         );
-        if (k === 19) a.z = -8;
+        if (k === 19) return;
         if (k === 21) {
-          a.x = 0;
-          a.z = 13;
+          a.shine = 12;
         }
         if (k === 22) {
           t.burst = 3;
@@ -618,7 +799,7 @@ const Sealand = (() => {
         if (k === 13) t.bell++;
         if (k === 18) {
           a.photo = Math.ceil(t.time);
-          b.tip = "Portrait logged at " + a.photo + "s";
+          if (!a.perk) b.tip = "Portrait logged at " + a.photo + "s";
         }
       }
       if (q === 1) {
@@ -627,19 +808,12 @@ const Sealand = (() => {
       }
       if (c) {
         if (!c.found) {
-          if (a.bag && a.bag & (a.bag - 1)) {
-            a.bag = 0;
-            b.tip = "Both samples archived. Search again.";
-            return;
-          }
           c.found = true;
           a.score++;
-          a.bag |= bit(k);
+
+          this.record(i, sites[k]);
           this.say(id + " logged " + sites[k]);
-          b.tip = "Filed in B. Use again to archive samples.";
-        } else if (a.bag) {
-          a.bag = 0;
-          b.tip = "Archived. Use once more to verify.";
+          b.tip = "Evidence recorded. E again to check for forgery.";
         } else if (!c.checkedOut) {
           c.checkedOut = true;
           if (c.mask !== this.real[k]) {
@@ -651,6 +825,7 @@ const Sealand = (() => {
         } else b.tip = "Already verified.";
       } else if (k < 12) {
         if (!(t.repairs & bit(k - 9))) this.say(id + " restored " + sites[k]);
+        this.record(i, sites[k]);
         t.repairs |= bit(k - 9);
         b.tip = sites[k] + " ready.";
       } else if (k <= 16 && !t.justice && !t.banished) {
@@ -731,18 +906,26 @@ const Sealand = (() => {
           .filter((j) => !this.spirit(j) && b.known & bit(j))
           .sort((x, y) => this.gap(i, x) - this.gap(i, y))[0];
         if (prey !== undefined) {
-          this.move(i, p[prey].x - a.x, p[prey].z - a.z, dt);
+          if (this.gap(i, prey) > 4 && this.gap(i, prey) < 7 && b.leapWait <= 0)
+            this.act(i, "slip");
+          this.navigate(i, p[prey].x, p[prey].z, dt);
           this.act(i, "strike", prey);
           return;
         }
       }
+      if (
+        q === 3 &&
+        i === m &&
+        age > 65 &&
+        b.planted &&
+        b.cool <= 0 &&
+        !t.fault &&
+        this.brain <= 0 &&
+        !roll(14)
+      )
+        this.act(i, "fault", choose([9, 23]));
       if (this.dist(i, k) > 1.2) {
-        this.move(
-          i,
-          (this.sx[k] - a.x) * 0.42,
-          (this.sz[k] - a.z) * 0.42,
-          dt * 0.55,
-        );
+        this.navigate(i, this.sx[k], this.sz[k], dt, 0.82);
         return;
       }
       if (this.brain > 0 || b.wait > 0) return;
@@ -769,7 +952,7 @@ const Sealand = (() => {
       }
       b.goal =
         q === 1
-          ? 18 + roll(5)
+          ? choose([18, 20, 21, 22])
           : this.spirit(i)
             ? roll(n)
             : !roll(4)
@@ -777,9 +960,21 @@ const Sealand = (() => {
               : roll(t.cards.length);
       b.wait = (10 + roll(18)) / this.speed;
     }
+    restore() {
+      if (this.t.fault === 23) this.t.dark = 0;
+      else this.t.jam = 0;
+      this.t.fault = 0;
+      this.t.fuse = 0;
+    }
     tick(dt) {
       let { t, p, s } = this;
       if (!t.phase || t.phase === 6) return;
+      if (t.fault) {
+        t.fuse -= dt;
+        if (t.fuse <= 0) this.restore();
+        else if (t.fault === 23) t.dark = t.fuse;
+        else t.jam = t.fuse;
+      }
       this.age += dt;
       t.time -= dt;
       this.brain -= dt;
@@ -788,9 +983,19 @@ const Sealand = (() => {
       for (let i of this.ids) {
         let a = p[i],
           b = s[i];
-        for (let prop of ["shine", "talk", "stun"])
+        for (let prop of ["shine", "talk", "stun", "moving", "glint", "boost"])
           a[prop] = Math.max(0, a[prop] - dt);
-        for (let prop of ["cool", "revenge", "wait", "radio", "timeout"])
+        for (let prop of [
+          "cool",
+          "revenge",
+          "wait",
+          "radio",
+          "timeout",
+          "pulseWait",
+          "scent",
+          "slip",
+          "leapWait",
+        ])
           b[prop] = Math.max(0, b[prop] - dt);
         if (!b.timeout) a.bot = true;
         if (a.bot) this.bot(i, dt);
@@ -848,13 +1053,23 @@ const Sealand = (() => {
     view(id) {
       let { s, t, sites: unused, sx, sz } = this;
       let { voices, known, lead, x, z, goal, timeout, ...me } = s[id];
+      const hunting = t.phase >= 3 && !t.justice && !t.banished;
+      me.chill = hunting && !this.spirit(id) && this.gap(id, this.ghost) < 4;
+      me.ripples =
+        me.scent > 0
+          ? this.ids.filter((j) => this.alive(j) && this.p[j].moving > 0)
+          : [];
       const publicState = {
         ...t,
         cards: t.cards.map((c) =>
           c.found ? { ...c } : { spot: c.spot, mask: 0, found: false },
         ),
         p: t.p.map((a, i) =>
-          this.spirit(i) && !this.spirit(id) ? { ...a, x: 0, z: 0 } : { ...a },
+          this.spirit(i) &&
+          !this.spirit(id) &&
+          !(hunting && i === this.ghost && a.glint > 0 && this.gap(id, i) < 8)
+            ? { ...a, glint: 0, x: 0, z: 0 }
+            : { ...a },
         ),
       };
       if (t.phase === 2 && id === this.killer)
@@ -865,7 +1080,7 @@ const Sealand = (() => {
         me,
         sites,
         sx,
-        sz,
+        sz: sz.map((z, k) => (k === 19 ? Night.floor(t.p[id].z) * 40 : z)),
         voices: voices.splice(0),
         focus: id === this.ghost ? this.focus : -1,
       };

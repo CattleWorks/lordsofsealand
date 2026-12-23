@@ -220,11 +220,129 @@
         padding: 7px;
       }
     }
+    #bulletin {
+      position: absolute;
+      left: 50%;
+      top: 86px;
+      transform: translateX(-50%);
+      background: #132438ee;
+      color: #ffe2ad;
+      border: 1px solid #dbbe7944;
+      border-radius: 30px;
+      padding: 8px 17px;
+      font: bold 13px system-ui;
+      white-space: nowrap;
+    }
+    #side {
+      width: 248px;
+      font-size: 14px;
+      border-top: 3px solid #ffcc78;
+    }
+    #side h3 {
+      font: bold 23px/1.05 Georgia;
+      margin: 11px 0;
+      color: #ffe5b0;
+    }
+    .focus,
+    .counts {
+      margin-top: 12px;
+      border-top: 1px solid #ffffff26;
+      padding-top: 10px;
+    }
+    .counts {
+      font-weight: 600;
+      color: #94e9da;
+    }
+    .danger {
+      background: #a93750;
+      color: white;
+    }
+    #case button:hover span,
+    #case button:hover small,
+    #case button.on span,
+    #case button.on small {
+      color: #10283b !important;
+    }
+    #use {
+      left: 54%;
+      max-width: 40%;
+      bottom: 7%;
+    }
+    #side button {
+      margin: 8px 0 0;
+    }
+    @media (max-height: 730px) {
+      #side,
+      footer {
+        zoom: 0.84;
+      }
+      #side {
+        top: 105px;
+      }
+    }
+    @media (max-width: 950px) {
+      #bulletin {
+        top: 64px;
+        font-size: 11px;
+      }
+      header {
+        gap: 2px;
+        zoom: 0.75;
+      }
+    }
+    .cold {
+      color: #92f0ff;
+      text-shadow: 0 0 12px #88cfff;
+    }
+    .powers button {
+      font-size: 12px;
+      padding: 7px;
+      margin: 7px 3px 0 0;
+    }
+    .note {
+      font-size: 12px;
+      color: #c3d9e8;
+      font-weight: 400;
+    }
+    .counts p {
+      margin: 6px 0 0;
+    }
+    .contacts,
+    .matches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin: 24px 0;
+    }
+    .contacts span,
+    .matches span {
+      background: #1d4059;
+      border: 1px solid #54728a;
+      border-radius: 12px;
+      padding: 14px 22px;
+      font-weight: 700;
+    }
+    .contacts span {
+      font-size: 24px;
+    }
+    .contacts .lit {
+      color: #73ffcd;
+      background: #055250;
+    }
+    .contacts .now {
+      color: #ffce72;
+      border-color: #ffce72;
+    }
+    #case {
+      border-top: 3px solid #e4b665;
+    }
   </style>
   <canvas id="world" style="position: absolute; inset: 0"></canvas
   ><canvas id="sea" style="position: relative; pointer-events: none"></canvas>
   <div id="stage" hidden>
     <header id="bar"></header>
+    <div id="bulletin"></div>
     <aside id="side"></aside>
     <footer>
       <div id="events"></div>
@@ -264,12 +382,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 /* Shared, authoritative match rules. No DOM or Node dependencies. */
 const Sealand = (() => {
   const sites = [
-    "Salt trail",
+    "Bloody napkin",
     "Key reader",
-    "Cold mirror",
-    "Fibre loom",
+    "Suite mirror",
+    "Torn cuff",
     "Lift log",
-    "Spirit well",
+    "Cold spot",
     "Badge clasp",
     "Photo log",
     "Echo glass",
@@ -345,41 +463,16 @@ const Sealand = (() => {
     }
     map() {
       this.need = this.p.length < 6 ? 3 : this.p.length < 9 ? 4 : 5;
-      this.top = 8 + this.need * 3;
+      this.top = 91;
+      // Three decks occupy disjoint strips of the simulation. The lift is local to each.
       this.sx = [
-        -12, 12, -5, 5, -12, 12, -7, 0, 7, 0, 12, -12, 0, 0, -6, 6, 12, 0, 6,
-        -6, -12, -6, 6, 12,
+        -11, 11, -11, 11, -10, 11, -6, 6, 6, -11, 11, -11, -6, 6, -6, -11, -6,
+        14, 11, 0, -6, 6, 11, -14,
       ];
       this.sz = [
-        0,
-        7,
-        7,
-        0,
-        4,
-        0,
-        this.top - 1,
-        this.top - 1,
-        this.top - 1,
-        14,
-        -7,
-        -7,
-        0,
-        10,
-        -7,
-        -7,
-        14,
-        -10,
-        14,
-        14,
-        14,
-        4,
-        4,
-        10,
+        7, 47, 33, 73, 87, -7, 33, 7, 73, 73, 87, -7, 47, 47, -7, 47, 73, 0, 7,
+        0, 7, -7, 33, 87,
       ];
-      if (this.need >= 4) {
-        this.sx.splice(3, 3, -9, 0, 9);
-        this.sz.splice(3, 3, 18, 18, 18);
-      }
       this.stations = range(24).filter(
         (k) => k >= 9 || k < Math.min(9, this.need * 2),
       );
@@ -393,9 +486,14 @@ const Sealand = (() => {
           ? look
           : "02110001",
         bot,
-        x: ((i % 4) - 1.5) * 2,
-        z: -6 + Math.floor(i / 4) * 2,
+        x: ((i % 4) - 1.5) * 2 - 5,
+        z: -1.5 + Math.floor(i / 4) * 1.5,
         bag: 0,
+        activity: "",
+        moving: 0,
+        glint: 0,
+        boost: 0,
+        perk: false,
         score: 0,
         noise: 0,
         vote: -1,
@@ -407,6 +505,13 @@ const Sealand = (() => {
       });
       this.s.push({
         role: "",
+        scent: 0,
+        pulseWait: 0,
+        leapWait: 0,
+        slip: 0,
+        itinerary: 0,
+        visited: false,
+        scar: 0,
         memory: "",
         tip: "",
         story: "",
@@ -433,6 +538,25 @@ const Sealand = (() => {
       this.map();
       return i;
     }
+    record(i, what) {
+      let phase = [
+        "",
+        "Welcome",
+        "Blackout",
+        "Search",
+        "Tribunal",
+        "Evacuation",
+      ][this.t.phase];
+      let seconds = Math.ceil(this.t.time);
+      this.p[i].activity =
+        phase +
+        " " +
+        Math.floor(seconds / 60) +
+        ":" +
+        String(seconds % 60).padStart(2, "0") +
+        " left · " +
+        what;
+    }
     say(msg) {
       this.t.log.push(msg);
       if (this.t.log.length > 5) this.t.log.shift();
@@ -447,9 +571,24 @@ const Sealand = (() => {
       return !this.spirit(i) && !this.p[i].aboard && this.t.held !== i;
     }
     gap(i, j) {
+      const a = this.p[i],
+        b = this.p[j];
+      if (Night.floor(a.z) !== Night.floor(b.z)) return Infinity;
+      if (
+        Night.room(a.x, a.z) !== Night.room(b.x, b.z) &&
+        !(
+          Math.abs(Math.abs(a.x) - 9) < 1.6 && Math.abs(Math.abs(b.x) - 9) < 1.6
+        )
+      )
+        return Infinity;
       return Math.hypot(this.p[i].x - this.p[j].x, this.p[i].z - this.p[j].z);
     }
     dist(i, k) {
+      if (k === 19)
+        return Math.hypot(
+          this.p[i].x,
+          this.p[i].z - 40 * Sealand.floor(this.p[i].z),
+        );
       return Math.hypot(this.p[i].x - this.sx[k], this.p[i].z - this.sz[k]);
     }
     near(i) {
@@ -507,8 +646,8 @@ const Sealand = (() => {
       [this.ghost, this.killer] = order;
       this.weapon = roll(3);
       this.route = roll(3);
-      this.scene = choose([0, 12, 3]);
-      for (let i of this.ids)
+      this.scene = choose([0, 2, 3]);
+      for (let i of this.ids) {
         this.s[i].story =
           choose([
             "Food critic",
@@ -526,7 +665,8 @@ const Sealand = (() => {
           " • Cousin of #" +
           (101 + ((i + 1) % this.p.length)) +
           " • Try " +
-          sites[18 + roll(5)];
+          sites[(this.s[i].itinerary = choose([18, 20, 21, 22]))];
+      }
       this.say(
         "Prince Michael / Welcome to Hotel Sealand. Explore before the storm!",
       );
@@ -535,6 +675,7 @@ const Sealand = (() => {
     next(phase, secs) {
       this.age = 0;
       this.t.phase = phase;
+      for (let b of this.s) b.tip = "";
       this.t.time = secs / this.speed;
     }
     investigate() {
@@ -556,7 +697,7 @@ const Sealand = (() => {
           detail: [
             weapons[this.weapon] + " residue",
             routes[this.route] + " entry",
-            "Whisper at " + sites[this.scene],
+            "Whisper at " + Night.crime(this.scene),
           ][k % 3],
         };
       });
@@ -568,7 +709,11 @@ const Sealand = (() => {
       this.s[h].strikesLeft = n - 2;
       if (this.focus >= 0) this.shard(this.focus);
       this.say(
-        "Victim #" + (101 + h) + " at " + sites[t.scene] + ". Search the fort.",
+        "Victim #" +
+          (101 + h) +
+          " at " +
+          Night.crime(t.scene) +
+          ". Search the fort.",
       );
       this.next(3, n * 120 + 480);
     }
@@ -640,7 +785,7 @@ const Sealand = (() => {
             ") struck #" +
             (101 + h) +
             " at " +
-            sites[t.scene] +
+            Night.crime(t.scene) +
             " with " +
             weapons[this.weapon] +
             " • " +
@@ -687,9 +832,74 @@ const Sealand = (() => {
         this.t.held === i
       )
         return;
-      let v = (dt * (this.spirit(i) ? 7 : 5)) / Math.max(1, Math.hypot(x, z));
-      a.x = clamp(a.x + x * v, -15, 15);
-      a.z = clamp(a.z + z * v, -11, this.top);
+      let v =
+        (dt *
+          (this.s[i].slip > 0
+            ? 16
+            : a.boost > 0
+              ? 9
+              : this.spirit(i)
+                ? 7
+                : 5)) /
+        Math.max(1, Math.hypot(x, z));
+      let f = Night.floor(a.z),
+        base = f * 40,
+        local = a.z - base;
+      let nx = clamp(a.x + x * v, -15, 15),
+        nz = clamp(local + z * v, -10, 10);
+      if (Math.abs(local) > 2 && Math.abs(nx) < 0.65)
+        nx = Math.sign(a.x || 1) * 0.65;
+      const door = Math.abs(Math.abs(nx) - 9) < 1.6;
+      if (!door && this.s[i].slip <= 0) {
+        if (Math.abs(local) <= 2) nz = clamp(nz, -2, 2);
+        else if (Math.abs(nz) <= 2) nz = Math.sign(local) * 2.01;
+      }
+      if (Math.abs(nz) > 2 && Math.abs(nx) < 0.65)
+        nx = 0.65 * Math.sign(nx || 1);
+      if (Math.hypot(nx - a.x, base + nz - a.z) > 0.001) a.moving = 0.35;
+      a.x = nx;
+      a.z = base + nz;
+    }
+    static crime(k) {
+      return { 0: "Dining room", 2: "Suite 101", 3: "Workshop" }[k];
+    }
+    static floor(z) {
+      return Math.round(z / 40);
+    }
+    static room(x, z) {
+      return Math.abs(z - 40 * Night.floor(z)) <= 2
+        ? 0
+        : Math.sign(x) * (z > 40 * Night.floor(z) ? 1 : 2);
+    }
+    static waypoint(a, x, z) {
+      const f = Night.floor(a.z),
+        base = 40 * f,
+        other = Night.floor(z) !== f,
+        here = Night.room(a.x, a.z),
+        to = Night.room(x, z);
+      if (here && (other || here !== to))
+        return [
+          Math.sign(a.x) * 9,
+          Math.abs(Math.abs(a.x) - 9) > 1 ? a.z : base,
+        ];
+      if (other) return [0, base];
+      if (!here && to)
+        return [
+          Math.sign(x) * 9,
+          Math.abs(a.x - Math.sign(x) * 9) > 1
+            ? base
+            : base + Math.sign(z - base) * 4,
+        ];
+      return [x, z];
+    }
+    navigate(i, x, z, dt, speed = 1) {
+      const a = this.p[i];
+      if (Night.floor(a.z) !== Night.floor(z) && this.dist(i, 19) < 1.4) {
+        this.act(i, "lift", Night.floor(z));
+        return;
+      }
+      const [tx, tz] = Night.waypoint(a, x, z);
+      this.move(i, tx - a.x, tz - a.z, dt * speed);
     }
     act(i, op, j = 0, line = "") {
       let { t, p, s, ghost: h, killer: m, need: n } = this,
@@ -714,10 +924,74 @@ const Sealand = (() => {
         return;
       }
       if (!q || q === 6 || a.aboard || a.stun > 0) return;
+      if (
+        op === "lift" &&
+        this.dist(i, 19) < 2.2 &&
+        Number.isInteger(j) &&
+        j >= 0 &&
+        j <= 2 &&
+        t.held !== i
+      ) {
+        a.x = 0;
+        a.z = j * 40;
+        b.tip = "";
+        b.visited = true;
+        if (!this.spirit(i)) {
+          this.record(i, "Lift to F" + (j + 1));
+          if (!a.bot)
+            this.say(
+              id +
+                " rode the lift to " +
+                ["Reception", "Guest quarters", "Operations"][j],
+            );
+        }
+        return;
+      }
+      if (i === h && q >= 3 && q !== 4 && !t.justice && !t.banished) {
+        if (op === "pulse" && b.pulseWait <= 0) {
+          b.scent = 7;
+          b.pulseWait = 20;
+          b.tip = "Moving guests glow on the map for 7 seconds.";
+          return;
+        }
+        if (op === "slip" && b.leapWait <= 0) {
+          b.slip = 0.42;
+          b.leapWait = 8;
+          a.glint = 1.6;
+          b.tip = "Exposed briefly after the lunge.";
+          return;
+        }
+      }
+      if (op === "sprint" && a.perk && this.alive(i) && q >= 3) {
+        a.boost = 4;
+        a.perk = false;
+        b.tip = "Sprint active for 4 seconds.";
+        return;
+      }
+      if (
+        op === "fault" &&
+        q === 3 &&
+        i === m &&
+        b.cool <= 0 &&
+        [9, 23].includes(j) &&
+        !t.fault
+      ) {
+        t.fault = j;
+        t.fuse = 35;
+        if (j === 23) t.dark = t.fuse;
+        else t.jam = t.fuse;
+        b.cool = 65;
+        this.say(
+          j === 23
+            ? "Power cut! Reset the generator on F3."
+            : "Radio jammed! Reset the beacon on F3.",
+        );
+        this.history.push("Sabotaged " + sites[j]);
+        return;
+      }
       if (op === "chat" && !this.spirit(i) && b.radio <= 0) {
         b.radio = 1.5;
-        let deck =
-          a.z < -3 ? "Bay" : a.z < 5 ? "Hotel" : a.z < 16 ? "Ops" : "Fort";
+        let deck = ["Reception", "Suites", "Engineering"][Night.floor(a.z)];
         this.say(
           id +
             " / " +
@@ -777,6 +1051,7 @@ const Sealand = (() => {
         }
         if (op === "haunt" && valid && this.gap(i, j) < 4) {
           p[j].stun = 2;
+          a.glint = 2;
           t.dark = 3;
           t.jam = 6;
           b.cool = 24 / this.speed;
@@ -821,6 +1096,21 @@ const Sealand = (() => {
         p[j].dead = true;
         s[j].role = "Wisp";
         this.history.push("Victim #" + (101 + j));
+        for (let w of this.ids)
+          if (
+            w !== i &&
+            this.alive(w) &&
+            this.gap(w, i) < 6 &&
+            Night.room(p[w].x, p[w].z) === Night.room(a.x, a.z)
+          )
+            s[w].witness =
+              "You saw #" +
+              (101 + i) +
+              " attack #" +
+              (101 + j) +
+              " on F" +
+              (1 + Night.floor(a.z)) +
+              ".";
         b.kills++;
         b.charges--;
         b.cool = 90 / this.speed;
@@ -855,8 +1145,18 @@ const Sealand = (() => {
       if (op !== "use" || b.wait > 0) return;
       b.wait = 0.75;
       b.tip = "";
+      if (t.fault && k === t.fault) {
+        this.restore();
+        this.say(id + " stopped the sabotage");
+      }
       if (k >= 18 || k === 13) {
         a.noise++;
+        this.record(i, sites[k]);
+        if (k === b.itinerary && !b.claimed) {
+          b.claimed = true;
+          a.perk = true;
+          b.tip = "Hotel errand complete. Shift to sprint once after blackout.";
+        }
         this.say(
           id +
             " • " +
@@ -866,10 +1166,9 @@ const Sealand = (() => {
             "s " +
             (k === 20 ? clean(line, 80) : ""),
         );
-        if (k === 19) a.z = -8;
+        if (k === 19) return;
         if (k === 21) {
-          a.x = 0;
-          a.z = 13;
+          a.shine = 12;
         }
         if (k === 22) {
           t.burst = 3;
@@ -881,7 +1180,7 @@ const Sealand = (() => {
         if (k === 13) t.bell++;
         if (k === 18) {
           a.photo = Math.ceil(t.time);
-          b.tip = "Portrait logged at " + a.photo + "s";
+          if (!a.perk) b.tip = "Portrait logged at " + a.photo + "s";
         }
       }
       if (q === 1) {
@@ -890,19 +1189,12 @@ const Sealand = (() => {
       }
       if (c) {
         if (!c.found) {
-          if (a.bag && a.bag & (a.bag - 1)) {
-            a.bag = 0;
-            b.tip = "Both samples archived. Search again.";
-            return;
-          }
           c.found = true;
           a.score++;
-          a.bag |= bit(k);
+
+          this.record(i, sites[k]);
           this.say(id + " logged " + sites[k]);
-          b.tip = "Filed in B. Use again to archive samples.";
-        } else if (a.bag) {
-          a.bag = 0;
-          b.tip = "Archived. Use once more to verify.";
+          b.tip = "Evidence recorded. E again to check for forgery.";
         } else if (!c.checkedOut) {
           c.checkedOut = true;
           if (c.mask !== this.real[k]) {
@@ -914,6 +1206,7 @@ const Sealand = (() => {
         } else b.tip = "Already verified.";
       } else if (k < 12) {
         if (!(t.repairs & bit(k - 9))) this.say(id + " restored " + sites[k]);
+        this.record(i, sites[k]);
         t.repairs |= bit(k - 9);
         b.tip = sites[k] + " ready.";
       } else if (k <= 16 && !t.justice && !t.banished) {
@@ -994,18 +1287,26 @@ const Sealand = (() => {
           .filter((j) => !this.spirit(j) && b.known & bit(j))
           .sort((x, y) => this.gap(i, x) - this.gap(i, y))[0];
         if (prey !== undefined) {
-          this.move(i, p[prey].x - a.x, p[prey].z - a.z, dt);
+          if (this.gap(i, prey) > 4 && this.gap(i, prey) < 7 && b.leapWait <= 0)
+            this.act(i, "slip");
+          this.navigate(i, p[prey].x, p[prey].z, dt);
           this.act(i, "strike", prey);
           return;
         }
       }
+      if (
+        q === 3 &&
+        i === m &&
+        age > 65 &&
+        b.planted &&
+        b.cool <= 0 &&
+        !t.fault &&
+        this.brain <= 0 &&
+        !roll(14)
+      )
+        this.act(i, "fault", choose([9, 23]));
       if (this.dist(i, k) > 1.2) {
-        this.move(
-          i,
-          (this.sx[k] - a.x) * 0.42,
-          (this.sz[k] - a.z) * 0.42,
-          dt * 0.55,
-        );
+        this.navigate(i, this.sx[k], this.sz[k], dt, 0.82);
         return;
       }
       if (this.brain > 0 || b.wait > 0) return;
@@ -1032,7 +1333,7 @@ const Sealand = (() => {
       }
       b.goal =
         q === 1
-          ? 18 + roll(5)
+          ? choose([18, 20, 21, 22])
           : this.spirit(i)
             ? roll(n)
             : !roll(4)
@@ -1040,9 +1341,21 @@ const Sealand = (() => {
               : roll(t.cards.length);
       b.wait = (10 + roll(18)) / this.speed;
     }
+    restore() {
+      if (this.t.fault === 23) this.t.dark = 0;
+      else this.t.jam = 0;
+      this.t.fault = 0;
+      this.t.fuse = 0;
+    }
     tick(dt) {
       let { t, p, s } = this;
       if (!t.phase || t.phase === 6) return;
+      if (t.fault) {
+        t.fuse -= dt;
+        if (t.fuse <= 0) this.restore();
+        else if (t.fault === 23) t.dark = t.fuse;
+        else t.jam = t.fuse;
+      }
       this.age += dt;
       t.time -= dt;
       this.brain -= dt;
@@ -1051,9 +1364,19 @@ const Sealand = (() => {
       for (let i of this.ids) {
         let a = p[i],
           b = s[i];
-        for (let prop of ["shine", "talk", "stun"])
+        for (let prop of ["shine", "talk", "stun", "moving", "glint", "boost"])
           a[prop] = Math.max(0, a[prop] - dt);
-        for (let prop of ["cool", "revenge", "wait", "radio", "timeout"])
+        for (let prop of [
+          "cool",
+          "revenge",
+          "wait",
+          "radio",
+          "timeout",
+          "pulseWait",
+          "scent",
+          "slip",
+          "leapWait",
+        ])
           b[prop] = Math.max(0, b[prop] - dt);
         if (!b.timeout) a.bot = true;
         if (a.bot) this.bot(i, dt);
@@ -1111,13 +1434,23 @@ const Sealand = (() => {
     view(id) {
       let { s, t, sites: unused, sx, sz } = this;
       let { voices, known, lead, x, z, goal, timeout, ...me } = s[id];
+      const hunting = t.phase >= 3 && !t.justice && !t.banished;
+      me.chill = hunting && !this.spirit(id) && this.gap(id, this.ghost) < 4;
+      me.ripples =
+        me.scent > 0
+          ? this.ids.filter((j) => this.alive(j) && this.p[j].moving > 0)
+          : [];
       const publicState = {
         ...t,
         cards: t.cards.map((c) =>
           c.found ? { ...c } : { spot: c.spot, mask: 0, found: false },
         ),
         p: t.p.map((a, i) =>
-          this.spirit(i) && !this.spirit(id) ? { ...a, x: 0, z: 0 } : { ...a },
+          this.spirit(i) &&
+          !this.spirit(id) &&
+          !(hunting && i === this.ghost && a.glint > 0 && this.gap(id, i) < 8)
+            ? { ...a, glint: 0, x: 0, z: 0 }
+            : { ...a },
         ),
       };
       if (t.phase === 2 && id === this.killer)
@@ -1128,7 +1461,7 @@ const Sealand = (() => {
         me,
         sites,
         sx,
-        sz,
+        sz: sz.map((z, k) => (k === 19 ? Night.floor(t.p[id].z) * 40 : z)),
         voices: voices.splice(0),
         focus: id === this.ghost ? this.focus : -1,
       };
@@ -1273,6 +1606,431 @@ class SailingRoom {
     });
   }
 }
+
+</script>
+<script>
+const Hotel = {
+  decks: ["Royal reception", "Guest quarters", "Operations"],
+  names: [
+    "Dining room",
+    "Royal bar",
+    "Boat bay",
+    "Baggage hall",
+    "Library",
+    "Chapel",
+    "Suite 101",
+    "Photo studio",
+    "Engine room",
+    "Sea gate",
+    "Radio room",
+    "Workshop",
+  ],
+  room(x, z) {
+    let r = Sealand.room(x, z),
+      f = Sealand.floor(z);
+    return r
+      ? this.names[f * 4 + (Math.abs(r) === 2 ? 2 : 0) + (x > 0 ? 1 : 0)]
+      : this.decks[f] + " hall";
+  },
+  floor(k) {
+    return Sealand.floor(v.sz[k]);
+  },
+  place(k) {
+    return "F" + (1 + this.floor(k)) + " · " + this.room(v.sx[k], v.sz[k]);
+  },
+  action(k) {
+    if (k === 19) return "Choose floor";
+    if (t.phase === 1 && k < 13) return "Opens after blackout";
+    if (t.fault && t.fault === k) return "Stop sabotage";
+    if (k === 17) return t.phase === 5 ? "Board the tender" : "Check departure";
+    if (me.role === "Wisp") return "Signal the living";
+    if (me.role === "Ghost" && k >= 9 && !(k >= 12 && k <= 16 && complete(k)))
+      return "No haunting here";
+    if (k < 9 && t.phase >= 3)
+      return me.role === "Ghost"
+        ? "Read memory"
+        : !t.cards[k].found
+          ? k === t.scene
+            ? "Examine the body"
+            : "Inspect " + v.sites[k]
+          : t.cards[k].checkedOut
+            ? "Read verified clue"
+            : "Verify " + v.sites[k];
+    if (k >= 9 && k < 12)
+      return (complete(k) ? "Check " : "Repair ") + v.sites[k];
+    if (k >= 12 && k <= 16 && t.phase >= 3)
+      return (me.role === "Ghost" ? "Disrupt " : "Light ") + v.sites[k];
+    return v.sites[k];
+  },
+  goal() {
+    const q = t.phase,
+      m = me.role === "Murderer",
+      ghost = me.role === "Ghost",
+      n = need(),
+      cards = t.cards.filter((c) => c.found),
+      repair = [9, 10, 11].filter((k) => !complete(k));
+    const nearest = (list) =>
+      list.sort((i, j) => dist(v.sx[i], v.sz[i]) - dist(v.sx[j], v.sz[j]))[0];
+    if (a.aboard) return ["Safe aboard", "Wait for departure."];
+    if (t.held === id)
+      return ["Detained", "You cannot board. Watch the final escape."];
+    if (q === 1 && me.visited)
+      return me.claimed
+        ? [
+            "Checked in",
+            "Your sprint is ready. Meet the other guests before the lights fail.",
+          ]
+        : [
+            "Your hotel errand",
+            "Use E at " +
+              v.sites[me.itinerary] +
+              " for one sprint. Your visit is logged in B.",
+            me.itinerary,
+          ];
+    if (q === 1)
+      return [
+        "Explore the hotel",
+        "Move with WASD. Follow the arrow to the lift. Press E to travel. Roles are assigned at blackout.",
+        19,
+      ];
+    if (t.justice && ghost)
+      return [
+        "Vengeance complete",
+        "The killer is dead. The Lords must still escape.",
+      ];
+    if (me.role === "Wisp")
+      return [
+        "Help the survivors",
+        "Press E near evidence to reveal it to the living.",
+        nearest(t.cards.filter((c) => !c.found).map((c) => c.spot)),
+      ];
+    if (q === 4)
+      return ghost
+        ? ["Tribunal in session", "You can strike again during extraction."]
+        : a.vote < 0
+          ? [
+              "File your accusation",
+              "Open B and choose a suspect with " +
+                n +
+                " matching clues. Ties free everyone.",
+            ]
+          : [
+              "Vote locked",
+              "You accused #" + (101 + a.vote) + ". Await the verdict.",
+            ];
+    if (ghost) {
+      if (me.shards < n)
+        return [
+          "Rebuild your memory",
+          "Press E at pink sites or haunt nearby guests. Compare names in B.",
+          nearest(
+            t.cards
+              .filter((c) => !(me.haunts & (1 << c.spot)))
+              .map((c) => c.spot),
+          ),
+        ];
+      if (me.revenge > 0)
+        return [
+          "Protect your revenge",
+          "Compare your memories in B. Disrupt lit teal wards before the seal closes.",
+          [12, 13, 14, 15, 16].find(complete),
+        ];
+      return me.strikesLeft
+        ? [
+            "Hunt the killer",
+            "Approach the guest common to your memories. Use Strike before they board.",
+          ]
+        : ["No strikes left", "Reveal evidence for the living."];
+    }
+    if (q === 5)
+      return repair.length
+        ? [
+            "Prepare the tender",
+            "Press E to restore the remaining gold systems.",
+            nearest(repair),
+          ]
+        : [
+            "Escape now",
+            "Press E at the tender at the east end of the F1 hall.",
+            17,
+          ];
+    if (m) {
+      if (!me.planted && t.cards.some((c) => !c.checkedOut))
+        return [
+          "Plant misleading evidence",
+          "At a pink site select Forge. Convince the Lords to accuse someone else.",
+          nearest(t.cards.filter((c) => !c.checkedOut).map((c) => c.spot)),
+        ];
+      return [
+        "Escape suspicion",
+        "Sabotage remotely or break a working gold system in person. Avoid detention and board the tender.",
+        nearest([9, 10, 11].filter(complete)),
+      ];
+    }
+    if (t.fault)
+      return [
+        "Stop the sabotage",
+        "Use E at the damaged system or wait for emergency power.",
+        t.fault,
+      ];
+    if (!t.justice && !t.cards[t.scene].found)
+      return [
+        "Examine the crime scene",
+        "Follow the arrow. Press E at the outline to record your first clue.",
+        t.scene,
+      ];
+    if (!t.justice && cards.length < n + 1)
+      return [
+        "Build the case",
+        "Search pink sites with E. Each list includes the killer unless forged. Compare them in B.",
+        nearest(t.cards.filter((c) => !c.found).map((c) => c.spot)),
+      ];
+    if (repair.length)
+      return [
+        "Restore the escape route",
+        "Repair the three gold systems with E. Everyone needs a way off the fort.",
+        nearest(repair),
+      ];
+    if (t.justice)
+      return [
+        "Tender ready",
+        "Wait for extraction at the end of the investigation.",
+        17,
+      ];
+    let unchecked = cards.filter((c) => !c.checkedOut);
+    if (unchecked.length)
+      return [
+        "Check for a forgery",
+        "Press E again at recorded sites to verify their room lists.",
+        nearest(unchecked.map((c) => c.spot)),
+      ];
+    return [
+      "Prepare your accusation",
+      "Compare the evidence in B. Discuss suspects before the Tribunal or light teal wards to banish the Ghost.",
+    ];
+  },
+  target: -1,
+  panel() {
+    const [title, desc, next] = this.goal(),
+      floor = Sealand.floor(a.z),
+      q = t.phase;
+    this.target = tracking >= 0 ? tracking : (next ?? -1);
+    const k = this.target;
+    const focus =
+      k >= 0
+        ? '<div class="focus"><small>' +
+          (tracking < 0 ? "Next stop" : "Pinned  ·  M to change") +
+          "</small><br>" +
+          this.place(k) +
+          "<br><b>" +
+          v.sites[k] +
+          "</b></div>"
+        : "";
+    const ghost = me.role === "Ghost",
+      killer = me.role === "Murderer";
+    let status =
+      q === 1
+        ? "Q  Zoom　 M  Map　 H  Help"
+        : (ghost
+            ? "Memories " +
+              me.shards +
+              "/" +
+              need() +
+              (me.revenge > 0
+                ? " · Strike in " + Math.ceil(me.revenge) + "s"
+                : "")
+            : killer
+              ? "Forgery " +
+                (me.planted ? "used" : "ready") +
+                " · " +
+                me.charges +
+                " kills ready"
+              : "Clues " +
+                t.cards.filter((c) => c.found).length +
+                "/" +
+                t.cards.length) +
+          "<br>Repairs " +
+          [9, 10, 11].filter(complete).length +
+          "/3　Ward " +
+          (t.banished
+            ? "sealed"
+            : t.justice
+              ? "ended"
+              : t.ward === 31
+                ? Math.round(t.seal * 100) + "%"
+                : [12, 13, 14, 15, 16].filter(complete).length + "/5");
+    if (ghost && !t.justice && q !== 4)
+      status +=
+        '<div class="powers">' +
+        btn(
+          me.pulseWait > 0
+            ? "Pulse " + Math.ceil(me.pulseWait) + "s"
+            : "R  Pulse",
+          "act('pulse')",
+        ) +
+        btn(
+          me.leapWait > 0
+            ? "Lunge " + Math.ceil(me.leapWait) + "s"
+            : "Shift  Lunge",
+          "act('slip')",
+        ) +
+        '</div><span class="note">Pulse tracks movement. Lunge through a doorway wall and briefly become visible.</span>';
+    if (me.chill) status += '<p class="cold">Cold breath · Ghost nearby</p>';
+    if (me.witness) status += "<p>" + me.witness + "</p>";
+    if (!ghost && me.role !== "Wisp" && q >= 3 && !a.aboard)
+      status += a.perk
+        ? "<p>Shift · Sprint ready</p>"
+        : !me.claimed
+          ? '<p class="note">Optional · Visit ' +
+            v.sites[me.itinerary] +
+            " for a sprint.</p>"
+          : "";
+    if (me.cool > 0)
+      status += "<br>Ability ready in " + Math.ceil(me.cool) + "s";
+    if (killer && q === 3 && !me.cool && !t.fault)
+      status += "<br>" + btn("Sabotage", "toggle('fault')", "danger");
+    set(
+      $("side"),
+      "<small>F" +
+        (floor + 1) +
+        "　/　" +
+        this.room(a.x, a.z) +
+        "</small><h3>" +
+        title +
+        "</h3>" +
+        desc +
+        focus +
+        '<div class="counts">' +
+        status +
+        "</div>",
+    );
+    const pulse =
+      me.scent > 0
+        ? "Pulse · " +
+          (me.ripples
+            .map((j) => "#" + (101 + j) + " F" + (Sealand.floor(t.p[j].z) + 1))
+            .join("   ") || "No movement")
+        : "";
+    const scene =
+      q >= 3
+        ? "#" + (101 + t.ghost) + " murdered · " + this.place(t.scene)
+        : "";
+    set(
+      $("bulletin"),
+      pulse
+        ? pulse
+        : t.fault
+          ? "⚠ " +
+            (t.fault === 23 ? "POWER CUT" : "RADIO JAM") +
+            " · " +
+            this.place(t.fault) +
+            " · " +
+            Math.ceil(t.fuse) +
+            "s"
+          : q === 3
+            ? scene
+            : q === 5
+              ? "Tender departing · Board before zero"
+              : q === 1
+                ? "Grand opening · Storm approaching"
+                : "Royal Tribunal · One vote per guest",
+    );
+    $("bulletin").hidden = !!mode;
+  },
+  overlay(g, w, h, u) {
+    if (!t || ![1, 3, 4, 5].includes(t.phase) || mode) return;
+    const k = this.target,
+      base = 40 * Sealand.floor(a.z);
+    let step = k >= 0 ? Sealand.waypoint(a, v.sx[k], v.sz[k]) : null;
+    if (step && near !== k && !a.aboard) {
+      let dx = step[0] - a.x,
+        dz = step[1] - a.z;
+      if (Math.hypot(dx, dz) > 0.55) {
+        g.save();
+        g.translate(w * 0.5, h * 0.52);
+        g.rotate(Math.atan2(dx, dz));
+        g.translate(0, -Math.min(100, h * 0.138));
+        g.beginPath();
+        g.moveTo(0, -13);
+        g.lineTo(13, 11);
+        g.lineTo(0, 5);
+        g.lineTo(-13, 11);
+        g.closePath();
+        g.fillStyle = "#ffe48a";
+        g.fill();
+        g.strokeStyle = "#513128";
+        g.lineWidth = 2;
+        g.stroke();
+        g.restore();
+      }
+    }
+    if (w < 850) return;
+    let x = w - 209,
+      y = 90,
+      X = (l) => x + 97 + l * 5.65,
+      Y = (l) => y + 99 - (l - base) * 5.7;
+    rect(g, x, y, 194, 189, 15, "#081c30ee");
+    g.textAlign = "center";
+    g.font = "bold 12px system-ui";
+    g.fillStyle = "#fff2da";
+    g.fillText(
+      "F" + (1 + base / 40) + "   " + this.decks[base / 40] + "    ↑",
+      x + 97,
+      y + 22,
+    );
+    rect(g, x + 8, y + 39, 178, 121, 4, "#314a62");
+    for (let j of [-1, 1]) {
+      rect(g, X(0) - 1, Y(base + j * 6) - 22, 2, 44, 0, "#98acc4");
+      for (let l of [-1, 1])
+        rect(g, X(8 * l) - 43, Y(base + j * 2) - 1, 87, 2, 0, "#98acc4");
+      for (let l of [-1, 1])
+        rect(g, X(9 * l) - 9, Y(base + j * 2) - 2, 18, 4, 0, "#314a62");
+    }
+    v.sites.forEach((s, i) => {
+      if (valid(i) && this.floor(i) === base / 40) {
+        g.globalAlpha = complete(i) ? 0.4 : 1;
+        oval(g, X(v.sx[i]), Y(v.sz[i]), 3.5, 3.5, stationColor(i));
+        g.globalAlpha = 1;
+      }
+    });
+    let via = k >= 0 && this.floor(k) !== base / 40,
+      mark = via ? 19 : k;
+    if (mark >= 0) {
+      g.strokeStyle = "#ffcc6d";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(X(v.sx[mark]), Y(v.sz[mark]), 7 + Math.sin(u * 4), 0, 7);
+      g.stroke();
+    }
+    for (let j of me.ripples || []) {
+      let p = t.p[j];
+      if (Sealand.floor(p.z) * 40 === base) {
+        oval(
+          g,
+          X(p.x),
+          Y(p.z),
+          6 + Math.sin(u * 8),
+          6 + Math.sin(u * 8),
+          "#fa557d",
+        );
+        g.fillStyle = "#fff";
+        g.fillText(101 + j, X(p.x), Y(p.z) - 9);
+      }
+    }
+    oval(g, X(a.x), Y(a.z), 5, 5, "#071824");
+    oval(g, X(a.x), Y(a.z), 3.5, 3.5, "white");
+    g.fillStyle = "#ffda85";
+    g.fillText(
+      via
+        ? "Lift → F" + (1 + this.floor(k))
+        : k >= 0
+          ? v.sites[k]
+          : "M  ·  Choose destination",
+      x + 97,
+      y + 178,
+    );
+  },
+};
 
 </script>
 <script>
@@ -1433,12 +2191,14 @@ function makeFort(canvas) {
   cyl(boat, white, -0.45, 2.8, 0, 0.095, 1.85);
   box(boat, red, -0.05, 3.44, 0, 0.8, 0.45, 0.05);
   function height(z) {
+    if (inGame) return 0;
     return (
       Math.max(0, Math.min(1, (z + 4) * 0.5)) +
       Math.max(0, Math.min(1.25, (z - 4) * 0.625)) +
       Math.max(0, Math.min(1, (z - 16) * 0.5))
     );
   }
+  let inGame = false;
   const ground = group(scene),
     stations = group(scene),
     extras = group(scene);
@@ -1587,6 +2347,262 @@ function makeFort(canvas) {
     }
     sign(extras, "H O T E L   S E A L A N D", 0, 7.76, -z + 0.6, 12, 1.85);
   }
+  const levels = [],
+    partitions = [],
+    marks = [],
+    bulbs = [];
+  function buildLevel(f) {
+    const deck = group(scene),
+      base = f * 40;
+    levels.push(deck);
+    const wood = ["#724935", "#573943", "#233547"][f],
+      panel = ["#247575", "#35446f", "#46677a"][f],
+      carpet = ["#972e48", "#57418a", "#255867"][f];
+    const lit = "!#ffd792";
+    function wall(r, x, y, z, w, h, d) {
+      box(r, panel, x, y, z, w, h, d);
+      box(r, wood, x, 0.45, z, w + 0.03, 0.9, d + 0.03);
+      for (const a of [0.1, 0.94, h - 0.08])
+        box(r, gold, x, a, z, w + 0.05, 0.062, d + 0.065);
+    }
+    box(deck, ink, 0, -0.62, 0, 32, 1.14, 21.5);
+    for (let j = -10; j <= 10; j++)
+      box(
+        deck,
+        floorMaterial(f === 2 ? "#536573" : "#a86e51"),
+        0,
+        -0.051,
+        j,
+        31.8,
+        0.1,
+        1.003,
+      );
+    box(deck, carpet, 0, 0.009, 0, 31, 0.018, 3.3);
+    for (let side of [-1, 1]) {
+      for (let step of [1.4, 1.54])
+        box(deck, gold, 0, 0.025, side * step, 31, 0.012, 0.04);
+      for (let x = -14; x <= 14; x += 2)
+        box(
+          deck,
+          "#f1c890",
+          x,
+          0.026,
+          side * 1.22,
+          0.13,
+          0.01,
+          0.13,
+        ).rotation.y = 0.78;
+      const mid = group(deck, 0, 0, side * 6.4);
+      wall(mid, 0, 1.36, 0, 0.18, 2.72, 8.3);
+      for (let direction of [-1, 1]) {
+        const x = direction * 8,
+          z = side * 6.45,
+          room = group(deck, x, 0, z);
+        const code = f * 4 + (side > 0 ? 2 : 0) + (direction > 0 ? 1 : 0);
+        const color = [
+          "#af3a47",
+          "#185d68",
+          "#365472",
+          "#984e39",
+          "#63509a",
+          "#823952",
+          "#197874",
+          "#37598b",
+          "#316476",
+          "#38645e",
+          "#434357",
+          "#46627d",
+        ][code];
+        box(room, color, 0, 0.014, 0, 12, 0.022, 5.7);
+        for (let j of [-1, 1]) {
+          box(room, gold, 0, 0.028, j * 2.68, 11.7, 0.012, 0.048);
+          box(room, gold, 5.84 * j, 0.028, 0, 0.04, 0.012, 5.4);
+        }
+        const partition = group(deck, 0, 0, side * 2.25);
+        partitions.push({ partition, side });
+        wall(partition, 3.64 * direction, 1.39, 0, 7.25, 2.78, 0.24);
+        wall(partition, 13.35 * direction, 1.39, 0, 5.26, 2.78, 0.24);
+        for (let j of [-1, 1]) {
+          box(
+            partition,
+            wood,
+            9 * direction + j * 1.74,
+            1.54,
+            0,
+            0.22,
+            3.08,
+            0.42,
+          );
+          box(
+            partition,
+            lit,
+            9 * direction + j * 1.74,
+            1.62,
+            0.22,
+            0.1,
+            1.22,
+            0.07,
+          );
+          box(
+            deck,
+            gold,
+            9 * direction + j * 1.74,
+            0.065,
+            side * 2.25,
+            0.19,
+            0.13,
+            0.72,
+          );
+        }
+        box(partition, wood, 9 * direction, 3.04, 0, 3.7, 0.24, 0.46);
+        sign(partition, Hotel.names[code], direction * 4, 1.79, 0.18, 5, 0.86);
+        box(deck, carpet, direction * 9, 0.033, side * 2.48, 3.1, 0.023, 2.38);
+        for (let j of [-1, 1])
+          box(
+            deck,
+            gold,
+            direction * 9 + j * 1.47,
+            0.054,
+            side * 2.48,
+            0.065,
+            0.015,
+            2.4,
+          );
+        // Window bays, brass rails and cutaway walls.
+        if (side < 0) {
+          wall(room, 0, 1.8, -4, 15.9, 3.6, 0.25);
+          for (let j of [-5, 0, 5]) {
+            box(room, wood, j, 2.18, -3.8, 3.36, 2.34, 0.2);
+            box(room, "!#80b5d1", j, 2.18, -3.67, 3.08, 2.08, 0.06);
+            box(room, ink, j, 2.18, -3.62, 0.09, 2.14, 0.08);
+            box(room, ink, j, 2.18, -3.62, 3.1, 0.09, 0.08);
+            for (let u of [-1, 1])
+              box(room, carpet, j + 1.52 * u, 2, -3.46, 0.43, 2.84, 0.34);
+          }
+        } else box(room, wood, 0, 0.3, 4, 15.9, 0.6, 0.33);
+        for (let j of [-1, 1]) {
+          const pot = group(room, j * 6.5, 0, side * 2.67);
+          cyl(pot, wood, 0, 0.39, 0, 0.75, 0.8);
+          cyl(pot, gold, 0, 0.79, 0, 0.81, 0.07);
+          for (let l = -1; l <= 1; l++)
+            ball(
+              pot,
+              l ? "#237056" : "#46a268",
+              l * 0.22,
+              1.24,
+              0,
+              0.21,
+              0.61,
+              0.17,
+            ).rotation.z = -l * 0.45;
+        }
+        if (code === 0 || code === 1 || code === 5) {
+          // Dining room, lounge and private club
+          for (let j of [-1, 1]) {
+            const table = group(room, j * 2.9, 0, -1.92);
+            cyl(table, wood, 0, 0.52, 0, 0.51, 1);
+            cyl(table, white, 0, 1, 0, 1.98, 0.12);
+            cyl(table, gold, 0, 1.31, 0, 0.12, 0.6);
+            ball(table, lit, 0, 1.68, 0, 0.09, 0.21, 0.09);
+            for (let b of [-1, 1]) {
+              cyl(table, "#fbfbec", b * 0.58, 1.085, 0, 0.52, 0.05);
+              box(table, wood, b * 1.35, 0.42, 0, 0.8, 0.8, 0.82);
+              box(table, carpet, b * 1.67, 0.92, 0, 0.2, 1.1, 0.86);
+            }
+          }
+        } else if (code === 4 || code === 6) {
+          const bed = group(room, -direction * 4, 0, 0);
+          box(bed, wood, 0, 0.35, 0, 3.7, 0.7, 4.7);
+          box(bed, white, 0, 0.79, 0, 3.6, 0.36, 4.55);
+          box(bed, wood, 0, 1, -2.28, 3.75, 2, 0.22);
+          box(bed, carpet, 0, 1, 0.73, 3.63, 0.15, 2.95);
+          box(bed, gold, 0, 1.09, 1.59, 3.65, 0.05, 0.14);
+          for (let j of [-1, 1])
+            ball(bed, white, j * 0.79, 1.11, -1.37, 0.74, 0.23, 0.5);
+        } else if (f === 2) {
+          for (let j of [-1, 1]) {
+            const pipe = group(room, j * 3.5, 0, side * 2.8);
+            cyl(pipe, ink, 0, 1, 0, 1.64, 2);
+            for (let y of [0.3, 1.75, 2])
+              cyl(pipe, y === 2 ? teal : gold, 0, y, 0, 1.69, 0.09);
+            ring(pipe, red, 0, 1.13, 0.88, 0.37);
+          }
+          for (let l = -3; l <= 3; l++)
+            box(
+              room,
+              l % 2 ? gold : ink,
+              l * 0.45,
+              0.043,
+              side * 2,
+              0.45,
+              0.02,
+              0.6,
+            ).rotation.y = 0.18;
+        } else {
+          for (let l = -1; l <= 1; l++) {
+            box(room, wood, l * 1.85, 0.64, side * 2.35, 1.8, 1.26, 1.08);
+            for (let j of [0.35, 0.88])
+              box(room, gold, l * 1.85, j, side * 2.35 + 0.55, 0.5, 0.1, 0.06);
+            box(room, white, l * 1.85, 1.3, side * 2.35, 1.87, 0.09, 1.2);
+          }
+        }
+        for (let u of [-1, 1]) {
+          let lamp = group(room, 5 * u, 0, side * 2.6);
+          cyl(lamp, gold, 0, 0.94, 0, 0.08, 1.83);
+          cyl(lamp, lit, 0, 1.95, 0, 0.66, 0.58);
+          cyl(lamp, ink, 0, 0.05, 0, 0.54, 0.1);
+        }
+      }
+    }
+    for (let d of [-1, 1])
+      for (let z of [-6.36, 6.36]) wall(deck, 15.8 * d, 1.18, z, 0.18, 2.36, 8);
+    const lift = group(deck, 0, 0, -1.84);
+    box(lift, ink, 0, 1.62, 0, 3.45, 3.24, 0.8);
+    for (let d of [-1, 1]) {
+      box(lift, "#997852", d * 0.69, 1.4, 0.49, 1.33, 2.7, 0.16);
+      box(lift, gold, d * 1.42, 1.4, 0.56, 0.09, 2.8, 0.12);
+    }
+    sign(lift, "L I F T    /    0" + (f + 1), 0, 3.1, 0.54, 3.42, 0.59);
+    for (let j of [-1, 1])
+      for (let x of [-13, -6, 6, 13]) {
+        box(deck, wood, x, 0.14, j * 1.91, 0.29, 0.27, 0.28);
+        ball(deck, lit, x, 0.41, j * 1.91, 0.13, 0.22, 0.13);
+      }
+    const trace = group(deck);
+    marks.push(trace);
+    for (let i = 0; i < 22; i++) {
+      let an = (i * Math.PI) / 11;
+      box(
+        trace,
+        white,
+        Math.cos(an) * 0.99,
+        0.064,
+        Math.sin(an) * 0.65,
+        0.18,
+        0.04,
+        0.086,
+      ).rotation.y = -an;
+    }
+    for (let d of [-1, 1]) {
+      box(trace, white, d * 0.63, 0.08, 0.78, 0.29, 0.05, 0.48);
+      ball(trace, white, d * 1.08, 0.08, 0, 0.26, 0.04, 0.16);
+    }
+    for (let j = 0; j < 4; j++)
+      box(
+        trace,
+        j % 2 ? ink : gold,
+        1.32 + j * 0.36,
+        0.08,
+        -0.65,
+        0.36,
+        0.08,
+        0.26,
+      );
+  }
+  for (let f = 0; f < 3; f++) buildLevel(f);
+  const torch = new T.PointLight("#ffe6b5", 16, 7);
+  scene.add(torch);
+
   let mapKey = 0,
     props = [];
   function prop(k, x, z) {
@@ -1743,6 +2759,17 @@ function makeFort(canvas) {
       key: a.look + spirit + a.dead,
     };
   }
+  const phantom = group(scene);
+  const vapor = new T.MeshBasicMaterial({
+    transparent: true,
+    color: 0x90f6ff,
+    opacity: 0.35,
+    depthWrite: false,
+  });
+  ball(phantom, vapor, 0, 1.7, 0, 0.68, 0.72, 0.68);
+  ball(phantom, vapor, 0, 1.07, 0, 0.61, 0.6, 0.58);
+  for (let j of [-1, 1])
+    ball(phantom, "!#dfffff", j * 0.23, 1.8, 0.62, 0.065, 0.13, 0.065);
   const glints = Array.from({ length: 52 }, (_, i) =>
     box(scene, "!" + [gold, pink, teal][i % 3], 0, 0, 0, 0.1, 0.14, 0.07),
   );
@@ -1766,18 +2793,43 @@ function makeFort(canvas) {
       menu = !q || q === 6,
       who = t?.p[id],
       top = !t || t.p.length < 6 ? 17 : t.p.length < 9 ? 20 : 23;
-    if (mapKey !== top) {
+    inGame = !menu;
+    const floor = who ? Sealand.floor(who.z) : 0,
+      base = floor * 40;
+    ground.visible = extras.visible = menu;
+    levels.forEach((level, i) => (level.visible = i === floor && !menu));
+    partitions.forEach(({ partition, side }) => {
+      const local = (who?.z || 0) - base;
+      partition.scale.y =
+        side > 0 ? (local < -2 ? 1 : 0.12) : local > 2 ? 0.12 : 1;
+    });
+    marks.forEach((trace, f) => {
+      trace.visible = q >= 3 && Sealand.floor(v.sz[t.scene]) === f;
+      if (trace.visible)
+        trace.position.set(
+          v.sx[t.scene] + (v.sx[t.scene] < 0 ? 1.9 : -1.9),
+          0,
+          -v.sz[t.scene] + base + 1,
+        );
+    });
+    if (mapKey !== top || (v && !props.length)) {
       mapKey = top;
       hotel(top);
       stations.clear();
       props = [];
       if (v)
         v.sites.forEach((s, k) => {
-          if (k >= 9 || k < Math.min(9, 2 * ((top - 8) / 3)))
-            props[k] = prop(k, v.sx[k], v.sz[k]);
+          if (k !== 19 && (k >= 9 || k < Math.min(9, 2 * ((top - 8) / 3))))
+            props[k] = prop(k, v.sx[k], v.sz[k] - Sealand.floor(v.sz[k]) * 40);
         });
     }
-    if (v && !props.length) mapKey = 0;
+    props.forEach((o, k) => {
+      o.visible = Sealand.floor(v.sz[k]) === floor;
+      o.position.y = 0;
+    });
+    torch.visible = !menu;
+    torch.intensity = t?.dark > 0 ? 25 : 4;
+    if (who) torch.position.set(who.x, 2, -who.z + base);
     for (let j of ground.children) j.visible = -j.position.z <= top;
     const pos = ocean.attributes.position;
     for (let i = 0; i < pos.count; i++) {
@@ -1795,7 +2847,10 @@ function makeFort(canvas) {
       a.position.y = -2.39 + 0.11 * Math.sin(j + u * 1.6);
       a.scale.x = 1.1 + 0.9 * Math.sin(j + u);
     });
-    boat.position.z = q >= 2 && q < 5 ? 28 : 14.29;
+    boat.visible = menu || (floor === 0 && (q === 1 || q === 5));
+    boat.rotation.y = menu ? 0 : Math.PI / 2;
+    boat.position.x = menu ? 0 : 18;
+    boat.position.z = menu ? 14.29 : 0;
     boat.position.y = -1.4 + Math.sin(u * 1.74) * 0.13;
     boat.rotation.z = Math.sin(u * 1.5) * 0.045;
     sun.intensity = t?.dark > 0 ? 0.17 : q >= 3 && q <= 5 ? 1.73 : 2.42;
@@ -1815,12 +2870,19 @@ function makeFort(canvas) {
         if (o) scene.remove(o.root);
         o = guests[i] = guest(a, dead, i);
       }
-      o.root.visible = (!dead || spirit) && !a.aboard;
+      o.root.visible =
+        (i === id ||
+          spirit ||
+          Sealand.room(who.x, who.z) === Sealand.room(a.x, a.z)) &&
+        (!dead || spirit) &&
+        !a.aboard &&
+        Sealand.floor(a.z) === floor;
       let p = o.root.position,
         dx = a.x - p.x,
-        dz = -a.z - p.z,
+        dz = -a.z + base - p.z,
         move = Math.min(1, Math.hypot(dx, dz) * 3),
         f = 1 - Math.exp(-dt * 16);
+      if (Math.abs(dz) > 15) f = 1;
       p.x += dx * f;
       p.z += dz * f;
       p.y = height(-p.z) + (dead ? 0.4 + 0.14 * Math.sin(u * 3) : 0);
@@ -1845,8 +2907,8 @@ function makeFort(canvas) {
       scene.fog.density = 0.018;
     } else {
       let z = zoom === 1 ? 1 : 0.58;
-      camera.position.set(anchor.x, anchor.y + 10.2 * z, anchor.z + 12.6 * z);
-      camera.lookAt(anchor.x, anchor.y + 0.49, anchor.z - 1.65);
+      camera.position.set(anchor.x, anchor.y + 12.65 * z, anchor.z + 10.4 * z);
+      camera.lookAt(anchor.x, anchor.y + 0.49, anchor.z - 0.45);
       scene.fog.density = 0.021;
     }
     glints.forEach((o, j) => {
@@ -1862,6 +2924,19 @@ function makeFort(canvas) {
         o.rotation.z = u + j;
       }
     });
+    phantom.visible = false;
+    if (
+      !menu &&
+      t.ghost >= 0 &&
+      !spirit &&
+      t.p[t.ghost].glint > 0 &&
+      Sealand.floor(t.p[t.ghost].z) === floor
+    ) {
+      phantom.visible = true;
+      let gh = t.p[t.ghost];
+      phantom.position.set(gh.x, 0.16 * Math.sin(12 * u), base - gh.z);
+      vapor.opacity = 0.27 + 0.14 * Math.sin(u * 17);
+    }
     renderer.render(scene, camera);
     if (menu) {
       let curtain = g.createLinearGradient(0, 0, 0, h);
@@ -1902,7 +2977,11 @@ function makeFort(canvas) {
       g.fillText(text, x, y + 2);
     }
     guests.forEach((o, i) => {
-      if (o.root.visible)
+      if (
+        o.root.visible &&
+        (i === id ||
+          Sealand.room(who.x, who.z) === Sealand.room(t.p[i].x, t.p[i].z))
+      )
         tag(
           o.root.position,
           (t.p[i].shine > 0 ? "✦ " : "") + label(i),
@@ -1911,7 +2990,20 @@ function makeFort(canvas) {
           true,
         );
     });
+    if (Math.hypot(who.x, who.z - base) < 9)
+      tag(
+        new T.Vector3(0, 0, -1.8),
+        "↕   LIFT    •    F" + (floor + 1),
+        gold,
+        3.65,
+      );
     props.forEach((o, k) => {
+      if (
+        !o.visible ||
+        (Sealand.room(who.x, who.z) !== Sealand.room(v.sx[k], v.sz[k]) &&
+          k !== 17)
+      )
+        return;
       if (
         (o.position.distanceTo(anchor) > 14 && zoom === 1) ||
         (zoom !== 1 && o.position.distanceTo(anchor) > 8)
@@ -1927,7 +3019,8 @@ function makeFort(canvas) {
               : false;
       tag(
         o.position,
-        (k === near ? "E  " : done ? "✓ " : "") + v.sites[k],
+        (k === near ? "E  " : done ? "✓ " : "") +
+          (q >= 3 && t.scene === k ? "Crime scene" : v.sites[k]),
         k < 9 ? "#ffabcd" : k < 12 ? gold : k < 17 ? teal : white,
         k >= 18 ? 2.65 : 2.22,
       );
@@ -2216,7 +3309,8 @@ async function poll() {
       data.t.cards.forEach((c) => (c.detail = plain(c.detail)));
       data.t.log = data.t.log.map(plain);
       data.t.result = plain(data.t.result);
-      for (let k of ["story", "tip", "memory", "role"])
+      data.t.p.forEach((p) => (p.activity = plain(p.activity)));
+      for (let k of ["story", "tip", "memory", "role", "witness"])
         data.me[k] = plain(data.me[k]);
       data.sites = data.sites.map(plain);
     }
@@ -2238,7 +3332,7 @@ async function poll() {
       off = t.bell;
     }
     if (last !== t.phase) {
-      tracking = t.phase === 5 ? 17 : -1;
+      tracking = -1;
       last = t.phase;
       mode = last === 4 ? "case" : "";
       tone(523, 0.45);
@@ -2313,7 +3407,52 @@ async function enableMic() {
     voice.push(btoa(raw));
   };
 }
+let taskSite = -1,
+  taskSteps = [],
+  taskIndex = 0,
+  taskMessage = "",
+  lastTip = "",
+  tipUntil = 0;
+function dial(value) {
+  if (taskSteps[taskIndex] !== value) {
+    taskMessage = "Wrong contact. Start from the left.";
+    taskIndex = 0;
+    return;
+  }
+  if (++taskIndex === taskSteps.length) {
+    act("use");
+    mode = "";
+    return;
+  }
+  taskMessage = "Contact locked.";
+}
 function useSite() {
+  if (near < 0 || paused || mode) return;
+  if (
+    t.phase >= 3 &&
+    !a.dead &&
+    id !== t.ghost &&
+    ((near >= 9 && near <= 11 && !complete(near)) || t.fault === near)
+  ) {
+    taskSite = near;
+    taskIndex = 0;
+    taskMessage = "";
+    taskSteps = Array.from({ length: 3 }, () => Math.floor(Math.random() * 4));
+    mode = "repair";
+    return;
+  }
+  if (t.phase >= 3 && near < 9 && !a.dead && id !== t.ghost && me.wait <= 0) {
+    taskSite = near;
+    act("use");
+    mode = "evidence";
+    if (near === tracking) tracking = -1;
+    return;
+  }
+
+  if (near === 19) {
+    toggle("lift");
+    return;
+  }
   if (near === tracking) tracking = -1;
   if (near === 20 && !offline) {
     let msg = prompt("Broadcast to the fort");
@@ -2340,12 +3479,17 @@ onkeydown = (e) => {
     e.preventDefault();
     chat.focus();
   }
+  if (mode === "repair" && /^[1-4]$/.test(k)) dial(Number(k) - 1);
   if (k === "escape") toggle(mode);
+  if (!paused && !mode && k === "shift")
+    act(me.role === "Ghost" ? "slip" : "sprint");
+  if (!paused && !mode && k === "r" && me.role === "Ghost") act("pulse");
   if (k === "p" && offline) paused = !paused;
   if (k === "b") toggle("case");
   if (k === "m") toggle("map");
   if (k === "h") toggle("help");
-  if (k === "e" && !mode && !paused) useSite();
+  if (k === "e" && mode === "evidence" && me.wait <= 0) act("use");
+  else if (k === "e" && !mode && !paused) useSite();
   if (k === "q") zoom = zoom === 1 ? 1.6 : 1;
 };
 const label = (i) => badges[i] + " " + (101 + i) + " " + t.p[i].name,
@@ -2378,55 +3522,8 @@ function stationColor(k) {
         ? "#70f5da"
         : "#f7f3d9";
 }
-function mini(g, w, h, u) {
-  if (!t || ![1, 3, 4, 5].includes(t.phase) || mode || w < 850 || h < 500)
-    return;
-  let size = Math.min(172, Math.round(w * 0.14)),
-    x = w - size - 14,
-    y = 90,
-    top = 8 + need() * 3;
-  let X = (l) => x + size * 0.5 + (l * (size - 18)) / 32,
-    Y = (l) => y + 29 + ((top - l) * (size - 34)) / (top + 12);
-  rect(g, x, y, size, size + (tracking >= 0 ? 35 : 5), 14, "#091b30e8");
-  g.font = "bold 10px system-ui";
-  g.textAlign = "center";
-  g.fillStyle = "#e3d5b9";
-  g.fillText("N   ↑     F O R T     /     M", x + size / 2, y + 16);
-  for (let [lo, hi, c] of [
-    [-11, -3, "#235769"],
-    [-3, 5, "#75475d"],
-    [5, top, "#35516b"],
-  ])
-    rect(g, x + 8, Y(hi) - 2, size - 16, Y(lo) - Y(hi) + 1, 3, c);
-  v.sites.forEach((name, k) => {
-    if (!valid(k)) return;
-    let px = X(v.sx[k]),
-      py = Y(v.sz[k]);
-    g.globalAlpha = complete(k) ? 0.38 : 1;
-    oval(g, px, py, k === 17 ? 4 : 2.75, 2.75, stationColor(k));
-    g.globalAlpha = 1;
-    if (k === tracking) {
-      g.lineWidth = 1.7;
-      g.strokeStyle = "#ffc563";
-      g.beginPath();
-      g.arc(px, py, 6 + 1.5 * Math.sin(u * 4), 0, 7);
-      g.stroke();
-    }
-  });
-  oval(g, X(a.x), Y(a.z), 5.5, 5.5, "#081122");
-  oval(g, X(a.x), Y(a.z), 3.6, 3.6, "white");
-  if (tracking >= 0) {
-    g.font = "bold 12px system-ui";
-    g.fillStyle = "#ffce72";
-    g.fillText(
-      v.sites[tracking] +
-        "  ·  " +
-        Math.round(dist(v.sx[tracking], v.sz[tracking])) +
-        " m",
-      x + size / 2,
-      y + size + 19,
-    );
-  }
+function mini(...args) {
+  Hotel.overlay(...args);
 }
 function ui() {
   let q = t.phase,
@@ -2451,7 +3548,7 @@ function ui() {
     set(book, "");
     set(
       pop,
-      `<small>Storm warning　/　${clock}s</small><h1>Lights out</h1>${m ? "You are the Murderer. Choose a weapon and an exit." : ghost ? "You are the victim. Focus on one last detail." : "You are a Lord. Footsteps vanish into the dark."}\n${(m ? ["Spoon", "Decanter", "Sceptre"] : ghost ? ["Touch", "Sound", "Reflection"] : []).map((x, i) => btn(x, `act('${m ? "weapon" : "focus"}',${i})`, (m ? t.weapon : v.focus) === i ? "on" : "")).join("")}\n${m ? ["Port", "Lift", "Starboard"].map((x, i) => btn(x, `act('route',${i})`, t.route === i ? "on" : "")).join("") : ""}`,
+      `<small>Storm warning　/　${clock}s</small><h1>Lights out</h1>${m ? "You are the Murderer. Choose the weapon and exit that will leave traces. Frame a guest, then escape." : ghost ? "You become the Ghost. Select one memory before time runs out. Track the killer and take revenge." : "You are a Lord. After the blackout, follow the gold arrow to search for evidence. Identify the killer, then escape."}\n${(m ? ["Spoon", "Decanter", "Sceptre"] : ghost ? ["Touch", "Sound", "Reflection"] : []).map((x, i) => btn(x, `act('${m ? "weapon" : "focus"}',${i})`, (m ? t.weapon : v.focus) === i ? "on" : "")).join("")}\n${m ? ["Port", "Lift", "Starboard"].map((x, i) => btn(x, `act('route',${i})`, t.route === i ? "on" : "")).join("") : ""}`,
     );
     return;
   }
@@ -2482,7 +3579,14 @@ function ui() {
   best = 3;
   t.p.forEach((p, j) => {
     let d = dist(p.x, p.z);
-    if (j !== id && j !== t.ghost && !p.dead && !p.aboard && d < best) {
+    if (
+      Sealand.room(p.x, p.z) === Sealand.room(a.x, a.z) &&
+      j !== id &&
+      j !== t.ghost &&
+      !p.dead &&
+      !p.aboard &&
+      d < best
+    ) {
       target = j;
       best = d;
     }
@@ -2491,10 +3595,14 @@ function ui() {
     $("bar"),
     `<b>⚓　${phases[q]}　${Math.floor(clock / 60)}:${String(clock % 60).padStart(2, "0")}</b><span style="flex:1">${name}　${me.role}</span>${btn("B　Case", "toggle('case')")}${btn("M　Map", "toggle('map')")}${btn("Help", "toggle('help')")}${offline ? btn(paused ? "Resume" : "P　Pause", "paused=!paused") : btn(mic ? "Hold V" : "Mic", "enableMic()")}${h ? btn("Advance", "if(confirm('End this phase early for everyone?'))act('next')") : ""}`,
   );
-  set(
-    $("side"),
-    `<small>${q === 1 ? "Welcome aboard" : me.role}</small><p>${q === 1 ? "WASD to move. Walk to a marker and press E. Q zooms. Explore before the blackout." : a.aboard ? "Safe on board." : t.held === id ? "Detained by the Tribunal." : ghost && t.justice ? "Vengeance complete. Watch for a shared win." : ghost ? "Haunt guests or use distinct pink clues. Strike the killer up close." : spirit ? "Press E near clues to help." : q === 5 ? "Reach the Tender in the south. Press E to board." : m ? "Forge a clue, break repairs and escape. Earn extra kills at 6+ guests." : "Search pink clues. Compare room numbers in B. Repair three gold stations."}</p>${q === 1 ? me.story : [9, 10, 11].map((k, i) => (t.repairs & (1 << i) ? "✓ " : "○ ") + v.sites[k]).join("　") + "<p>Ward　" + (t.banished ? "Sealed" : t.justice ? "Avenged" : t.ward === 31 ? "Sealing " + Math.floor(100 * t.seal) + "%" : t.ward.toString(2).split("1").length - 1 + " / 5") + "</p>"}${ghost ? "Memory " + me.shards + " / " + n + (me.revenge > 0 ? " • Strike unlocks in " + Math.ceil(me.revenge) + "s" : " • " + me.strikesLeft + " strikes") : m ? (me.planted ? "Forged" : "Forge available") + " • " + me.charges + " strikes" : ""}${me.cool > 0 ? " • " + Math.ceil(me.cool) + "s cooldown" : ""}`,
-  );
+  Hotel.panel();
+  if (me.tip !== lastTip) {
+    lastTip = me.tip;
+    tipUntil = performance.now() + 3800;
+  }
+  if (mode === "fault" && (!m || me.cool > 0 || t.fault)) mode = "";
+  if (mode === "lift" && near !== 19) mode = "";
+  if (mode === "evidence" && a.dead) mode = "";
   set(
     $("events"),
     t.log
@@ -2504,6 +3612,7 @@ function ui() {
             (i) => muted[i] && x.startsWith("#" + (101 + Number(i)) + " /"),
           ),
       )
+      .slice(-3)
       .join("<br>"),
   );
   chat.disabled = spirit || a.aboard;
@@ -2512,14 +3621,18 @@ function ui() {
   $("use").hidden = !!mode || a.aboard || t.held === id || (ghost && t.justice);
   set(
     $("use"),
-    (me.tip && !a.aboard
+    (me.tip && performance.now() < tipUntil && !a.aboard
       ? '<div style="background:#0f223b;padding:4px 12px;border-radius:8px">' +
         me.tip +
         "</div>"
       : "") +
       (k >= 0
-        ? btn("E　" + v.sites[k], "useSite()", "gold") +
-          (m && q === 3 && k < 12 && (k >= 9 || !me.planted)
+        ? btn("E　" + Hotel.action(k), "useSite()", "gold") +
+          (m &&
+          q === 3 &&
+          !me.cool &&
+          k < 12 &&
+          (k >= 9 ? complete(k) : !me.planted && !t.cards[k].checkedOut)
             ? btn(k < 9 ? "Forge" : "Sabotage", "act('alter')")
             : "")
         : "") +
@@ -2538,18 +3651,143 @@ function ui() {
             : ""
         : ""),
   );
+  if (mode === "repair") {
+    if (near !== taskSite || a.dead || (complete(taskSite) && !t.fault)) {
+      mode = "";
+      set(book, "");
+      return;
+    }
+    const contacts = ["◆  1", "●  2", "▲  3", "✦  4"];
+    set(
+      book,
+      btn("Close ×", "toggle('repair')") +
+        "<p><small>ENGINEERING　/　" +
+        Hotel.place(taskSite) +
+        "</small></p><h2>Reconnect the " +
+        v.sites[taskSite].toLowerCase() +
+        '</h2><p>Press the numbered switches in the order shown.</p><div class="contacts">' +
+        taskSteps
+          .map(
+            (l, j) =>
+              '<span class="' +
+              (j < taskIndex ? "lit" : j === taskIndex ? "now" : "") +
+              '">' +
+              contacts[l] +
+              "</span>",
+          )
+          .join("") +
+        "</div>" +
+        contacts.map((c, j) => btn(c, "dial(" + j + ")")).join("") +
+        "<p>" +
+        taskMessage +
+        "</p>",
+    );
+    return;
+  }
+  if (mode === "evidence") {
+    const card = t.cards[taskSite];
+    if (!card?.found) {
+      set(book, btn("Close ×", "toggle('evidence')") + "<p>Inspecting…</p>");
+      return;
+    }
+    const stories = [
+      "A glass lies on its side. The stained linen caught a powder from the ceremonial display.",
+      "A key was used after the lights went out. Only these guests could open the cabinet.",
+      "The mirror clouds over. Numbers appear in the frost, then fade.",
+      "A torn cuff caught on the workbench. Its weave matches these guests’ jackets.",
+      "The emergency lift kept a partial record during the blackout.",
+      "A patch of cold air surrounds the suitcases. A whisper repeats these numbers.",
+      "A brass clasp lies under the bed. The engraving matches a small batch of badges.",
+      "A camera flash caught someone at the door. Only part of the badge is legible.",
+      "A dark reflection points to a row of room numbers.",
+    ];
+    set(
+      book,
+      "<small>" +
+        Hotel.place(taskSite) +
+        "　/　" +
+        (card.checkedOut ? "VERIFIED" : "RECORDED") +
+        "</small><h2>" +
+        v.sites[taskSite] +
+        "</h2><p>" +
+        stories[taskSite] +
+        "</p><b>" +
+        card.detail +
+        '</b><div class="matches">' +
+        t.p
+          .map((p, i) =>
+            card.mask & (1 << i) ? "<span>" + label(i) + "</span>" : "",
+          )
+          .join("") +
+        "</div><p>" +
+        (card.checkedOut
+          ? "The killer is on this list. Compare it with the other lists in B."
+          : "This clue may be forged. Verify here or compare room numbers in B.") +
+        "</p>" +
+        (!card.checkedOut
+          ? btn(
+              me.wait > 0 ? "Inspecting…" : "Verify clue",
+              "if(me.wait<=0)act('use')",
+            )
+          : "") +
+        btn("Back to hotel", "toggle('evidence')", "gold"),
+    );
+    return;
+  }
+  if (mode === "lift") {
+    set(
+      book,
+      btn("Close ×", "toggle('lift')") +
+        "<h2>Royal lift</h2><p>Choose a floor</p>" +
+        Hotel.decks
+          .map(
+            (name, f) =>
+              "<div class=row><b>F" +
+              (1 + f) +
+              " · " +
+              name +
+              "</b><span>" +
+              Hotel.names.slice(f * 4, f * 4 + 4).join(" · ") +
+              "</span>" +
+              (f === Sealand.floor(a.z)
+                ? "You are here"
+                : btn(
+                    Hotel.target >= 0 && f === Hotel.floor(Hotel.target)
+                      ? "Go to objective"
+                      : "Travel",
+                    `act('lift',${f});toggle('lift')`,
+                    Hotel.target >= 0 && f === Hotel.floor(Hotel.target)
+                      ? "gold"
+                      : "",
+                  )) +
+              "</div>",
+          )
+          .join(""),
+    );
+    return;
+  }
+  if (mode === "fault") {
+    set(
+      book,
+      btn("Close ×", "toggle('fault')") +
+        "<h2>Sabotage</h2><p>Cut one system for 35 seconds. Guests can stop it early on F3. Your abilities recharge after 65 seconds.</p>" +
+        btn("Cut power", "act('fault',23);toggle('fault')", "danger") +
+        btn("Jam radio", "act('fault',9);toggle('fault')", "danger"),
+    );
+    return;
+  }
   if (mode === "help") {
     set(
       book,
       btn("Close ×", "toggle('help')") +
-        '<h2>Hotel handbook</h2><div style="text-align:left"><p><b>WASD or arrows</b> move. Press <b>E</b> near a station, <b>Q</b> for a close look, <b>M</b> for directions and <b>B</b> for evidence. Escape closes panels.</p><p><b>Lords</b> need a correct detention or true vengeance and a Lord on the tender. Interact with pink sites. Each list contains the killer’s room unless forged. Revisit to archive your two samples and verify the card. At the Tribunal, file one theory from compatible cards. Most votes wins. Ties release everyone.</p><p><b>Murderer</b> can forge one unverified card and sabotage gold repairs. At six or more guests, forge and sabotage to earn a close-range strike. Board unrestrained to win.</p><p><b>Ghost</b> can haunt nearby guests or reveal pink sites. Compare private memories in B. Once charged, strike the killer before they board. A mistake activates the salt anchors. Wisps can reveal clues with E.</p><p><b>Ward</b> the fort with the teal keepsake, bell and three salt anchors. When all five are lit, the seal starts charging. The Ghost can extinguish them.</p><p><b>Escape</b> requires the beacon, sea gate and ladder. Press E at the tender during extraction. The ship leaves when all free guests board or time expires.</p></div>',
+        '<h2>Hotel handbook</h2><div style="text-align:left"><p><b>WASD or arrows</b> move. Press <b>E</b> near a station, <b>Q</b> for a close look, <b>M</b> for directions and <b>B</b> for evidence. Escape closes panels.</p><p><b>Lords</b> need a correct detention or true vengeance and a Lord on the tender. Interact with pink sites. Each list contains the killer’s room unless forged. Use E again to verify a card. Use E at the central lift to change floors. Finish your optional errand for a single Shift sprint. Visits appear in the casebook. At the Tribunal, file one theory from compatible cards. Most votes wins. Ties release everyone.</p><p><b>Murderer</b> can forge one unverified card and sabotage gold repairs. At six or more guests, forge and sabotage to earn a close-range strike. Board unrestrained to win.</p><p><b>Ghost</b> can haunt nearby guests or reveal pink sites. Compare private memories in B. R tracks movement. Hold a direction and press Shift to lunge through a corridor wall. This reveals you briefly. Once charged, strike the killer before they board. A mistake activates the salt anchors. Wisps can reveal clues with E.</p><p><b>Ward</b> the fort with the teal keepsake, bell and three salt anchors. When all five are lit, the seal starts charging. The Ghost can extinguish them.</p><p><b>Escape</b> requires the beacon, sea gate and ladder. Press E at the tender during extraction. The ship leaves when all free guests board or time expires.</p></div>',
     );
     return;
   }
   if (mode === "map") {
     let map =
       btn("Close ×", "toggle('map')") +
-      '<h2>Fort directory</h2><p>Choose a destination to track it. North is up.</p><div style="display:grid;grid-template-columns:repeat(3,1fr)">';
+      '<h2>Hotel directory</h2><p>Choose a destination to track it. North is up.</p><div style="display:grid;grid-template-columns:repeat(3,1fr)">';
     v.sites.forEach((name, k) => {
       if (!valid(k)) return;
       let done = complete(k),
@@ -2569,7 +3807,10 @@ function ui() {
           '">' +
           (done ? "✓ " : type + " · ") +
           "</span>" +
-          name,
+          name +
+          '<br><small style="letter-spacing:0">' +
+          Hotel.place(k) +
+          "</small>",
         `tracking=${k};toggle('map')`,
         tracking === k ? "on" : "",
       );
@@ -2587,11 +3828,19 @@ function ui() {
   let html =
     btn("Close ×", "toggle('case')") +
     "<h2>Royal casebook</h2>" +
+    (q >= 3
+      ? "<p><b>Victim · " +
+        label(t.ghost) +
+        "　 /　" +
+        Hotel.place(t.scene) +
+        "</b></p>"
+      : "") +
     me.story +
+    (me.witness ? "<p><b>" + me.witness + "</b></p>" : "") +
     "<p>" +
     (ghost
       ? me.memory.replaceAll("\n", "<br>")
-      : "Find the room common to all reliable lists. Use a clue again to archive samples and verify. A forgery can mislead you.") +
+      : "Find the room common to all reliable lists. Use Verify clue at a site to check its list. A forgery can mislead you.") +
     "</p>";
   t.cards.forEach((c, k) => {
     if (c.found)
@@ -2626,6 +3875,11 @@ function ui() {
       "<div class=row><span>" +
       label(i) +
       (p.bot ? " • bot" : "") +
+      (p.activity
+        ? '<br><span style="font-size:12px;color:#85dedc">' +
+          p.activity +
+          "</span>"
+        : "") +
       "</span><span>" +
       (i === t.ghost || p.dead
         ? "Spirit"
@@ -2742,6 +3996,20 @@ function draw(ms) {
     Y = (z) => h * 0.55 - (z - zz) * unit * 0.68;
   if (world) {
     world.render(ms, v, look, zoom, g, w, h, near, label);
+    if (me?.chill || me?.scent > 0) {
+      let aura = g.createRadialGradient(
+        w * 0.5,
+        h * 0.5,
+        h * 0.22,
+        w * 0.5,
+        h * 0.5,
+        w * 0.63,
+      );
+      aura.addColorStop(0, "#1aedee00");
+      aura.addColorStop(1, me.chill ? "#83eaffaa" : "#801564b0");
+      g.fillStyle = aura;
+      g.fillRect(0, 0, w, h);
+    }
     if (t?.phase === 2) rect(g, 0, 0, w, h, 0, "#020815fe");
   } else {
     let bg = g.createLinearGradient(0, 0, 0, h);
@@ -2759,7 +4027,9 @@ function draw(ms) {
         2,
         "#90fff32b",
       );
-    let top = t ? (need() === 3 ? 17 : need() === 4 ? 20 : 23) : 17;
+    let base = a ? Sealand.floor(a.z) * 40 : 0;
+    let top = 10;
+    Y = (z) => h * 0.55 - (z + base - zz) * unit * 0.68;
     for (let [lo, hi, col] of [
       [5, top, "#39536a"],
       [-3, 5, "#71465a"],
@@ -2797,9 +4067,35 @@ function draw(ms) {
       g.fillStyle = col;
       g.fillText(str, x, y);
     }
+    Y = (z) => h * 0.55 - (z - zz) * unit * 0.68;
     if (t && t.phase !== 2 && t.phase !== 0) {
+      for (let d of [-1, 1]) {
+        for (let l of [-1, 1])
+          for (let [cx, len] of [
+            [3.7, 7.4],
+            [13.4, 5.6],
+          ])
+            rect(
+              g,
+              X(cx * l) - (unit * len) / 2,
+              Y(base + 2 * d),
+              unit * len,
+              6,
+              1,
+              "#ffdb99",
+            );
+        rect(
+          g,
+          X(0),
+          Y(base + (d > 0 ? 10 : -2)),
+          6,
+          unit * 8 * 0.68,
+          0,
+          "#ffdb99",
+        );
+      }
       v.sites.forEach((s, k) => {
-        if (!valid(k)) return;
+        if (!valid(k) || Hotel.floor(k) !== base / 40) return;
         let x = X(v.sx[k]),
           y = Y(v.sz[k]),
           col =
